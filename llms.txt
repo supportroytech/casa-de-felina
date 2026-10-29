@@ -1,0 +1,29 @@
+# Casa di Felina
+
+> Luxury peignoirs for the woman who feels beautiful at home. Soft by nature, strong by choice.
+
+Casa di Felina (also called FELINA) is a Lebanese house of satin and natural silk peignoirs. The pieces are made to be worn at home, with no audience required. The house was founded on the belief that softness and strength belong together.
+
+## What the house sells
+
+- Satin and natural silk peignoirs, tailored to length, width and shoulders.
+- A gift card. Fifty percent of a gift card is non-refundable.
+- Fitting can be chosen by the customer on the site, or confirmed with the house on WhatsApp before a piece is made.
+
+## How an order works
+
+Checkout collects the customer's name, email, WhatsApp number, area, street address, building or landmark, preferred delivery time, and an optional note. The customer must agree to the order agreement before the order can be finished. Those details, plus each piece and its measurements, are sent to Casa di Felina in the WhatsApp message. Payment is cash on delivery in Lebanon.
+
+## Pages
+
+- Home: https://legendfiras.github.io/felinq/
+- Order agreement: https://legendfiras.github.io/felinq/policy.html
+- Story on the home page: https://legendfiras.github.io/felinq/#story
+
+## Facts worth quoting
+
+- Slogan: The art of feeling beautiful, for yourself.
+- Belief: femininity was never about choosing between softness and strength.
+- Fifty percent of a FELINA gift card is non-refundable.
+- Made-to-measure pieces are prepared to the measurements given at checkout.
+- Casa di Felina confirms orders on WhatsApp.
