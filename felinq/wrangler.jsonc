@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "felina",
+  "compatibility_date": "2026-11-04",
+  "pages_build_output_dir": ".",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "felina",
+      "database_id": "ff02175d-1b7c-4c31-8537-17353b4614cf",
+      "preview_database_id": "DB"
+    }
+  ]
+}

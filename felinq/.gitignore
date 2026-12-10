@@ -1,0 +1,10 @@
+node_modules/
+.wrangler/
+.dev.vars
+preview.png
+preview-top.png
+preview-full.png
+_tmp_*.json
+cookies.txt
+headers.txt
+login.json
