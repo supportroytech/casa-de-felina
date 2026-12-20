@@ -17,7 +17,7 @@ Checkout collects the customer's name, email, WhatsApp number, area, street addr
 ## Pages
 
 - Home: https://casadifelina.com/
-- Order agreement: https://casadifelina.com/policy.html
+- Order agreement: https://casadifelina.com/policy
 - Story on the home page: https://casadifelina.com/#story
 
 ## Facts worth quoting
