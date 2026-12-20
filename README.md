@@ -21,8 +21,17 @@ Orders · Products · WhatsApp · Customers · Analytics · Settings
 ## Run it
 Open `index.html` in a browser, or turn on **GitHub Pages** (Settings → Pages → Deploy from branch → `main` / root).
 
+### Discount codes (Admin → Discount codes)
+Percentage or fixed amount off, a total limit ("first 500 orders"), a limit per customer (matched by WhatsApp number or email), optional start and last day, and an on/off switch. Customers enter the code at checkout; the server checks it and counts every use.
+
+## Shared store
+The live site runs on Cloudflare Pages. `functions/` holds the API, and products, settings, orders and discount codes are kept in a D1 database bound as `DB`, so every admin sees the same data on any device. Tables are created on first use, no migration step is needed.
+
+To connect it: Cloudflare dashboard → Workers & Pages → the site's project → Settings → Bindings → Add → D1 database, variable name `DB`, database `felina` → Save, then redeploy. Optional: add a secret `ADMIN_PASSWORD` to open the admin with that password as well.
+
+Until the database is connected the site keeps working the old way, with data saved in each browser.
+
 ## Notes
-- Orders, products and settings are saved in the browser (localStorage). They are not shared between devices yet; a backend is needed before taking real orders.
-- The admin page has no password yet.
-- Demo orders are marked "Sample" and can be removed in Admin → Settings.
+- The admin password starts as the original one. Change it in Admin → Settings and it changes for everyone.
+- An admin device that still holds an older local copy shows an "Older copy on this device" card in Settings to upload it once.
 - Brand colors: Raspberry Burgundy `#951E40`, Silken Gold `#E8CFA3`.

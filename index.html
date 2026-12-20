@@ -386,6 +386,10 @@ footer a:hover{color:#fff}
 .field label{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
 .field input,.field select,.field textarea{border:1px solid var(--line);background:#fff;padding:.75rem .8rem;border-radius:0;width:100%}
 .field input:focus,.field textarea:focus{outline:none;border-color:var(--rasp)}
+.promo{display:flex;gap:.5rem}
+.promo input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:.08em}
+.promo .btn{padding:.6rem 1rem;flex:none}
+.promo-ok{color:var(--rasp);font-size:.85rem}
 .form{display:grid;gap:.9rem}
 .err{color:var(--bad);font-size:.85rem}
 .done{text-align:center;display:grid;gap:1rem;justify-items:center;padding:2rem 1rem}
@@ -744,14 +748,39 @@ function seed(){
   return {products,orders,settings:{store:'FELINA',whatsapp:'+961 70 000 000',delivery:5,freeOver:150,currency:'$',open:true,cities:'Beirut, Mount Lebanon, North, South, Bekaa',adminPass:'dd7b45c4aaa0a92a68968ac4ea806d9547d1524b1e01f77122ea77f03881f8a6'},chats:{}};
 }
 let S;try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+const LEGACY=S&&S.products?JSON.parse(JSON.stringify(S)):null;
 if(!S||!S.products)S=seed();
 let cart=[];try{cart=JSON.parse(localStorage.getItem(CKEY))||[]}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let ONLINE=false,storeReady=false,CODES=[];
+const save=()=>{if(ONLINE)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+async function api(path,opts={}){
+  const r=await fetch('/api/'+path,{method:opts.method||'GET',headers:opts.body?{'content-type':'application/json'}:{},body:opts.body?JSON.stringify(opts.body):undefined,credentials:'same-origin',cache:'no-store'});
+  let data={};try{data=await r.json()}catch(e){}
+  if(!r.ok){const err=new Error(data.error||'Something went wrong. Please try again.');err.status=r.status;err.data=data;throw err}
+  return data;
+}
+function applyStore(d){S.products=d.products;S.settings={...S.settings,...d.settings};repriceCart()}
+async function syncStore(){
+  try{
+    const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),6000);
+    const r=await fetch('/api/store',{cache:'no-store',signal:ctl.signal});clearTimeout(t);
+    const d=r.ok?await r.json():null;
+    if(!d||!Array.isArray(d.products))throw new Error('offline');
+    if(!ONLINE){S.orders=[];adminOk=false}
+    ONLINE=true;applyStore(d);
+  }catch(e){}
+  storeReady=true;
+}
 const GIFT_DESC='A gift card in a burgundy envelope sealed with gold. She chooses her robe and her perfect fit. Fifty percent of a gift card is non-refundable.';
 const giftCopy=S.products.find(p=>p.id==='gift');
 if(giftCopy&&giftCopy.desc!==GIFT_DESC){giftCopy.desc=GIFT_DESC;save()}
 if(!S.settings.adminPass){S.settings.adminPass='dd7b45c4aaa0a92a68968ac4ea806d9547d1524b1e01f77122ea77f03881f8a6';save()}
 const saveCart=()=>{try{localStorage.setItem(CKEY,JSON.stringify(cart))}catch(e){};renderBagCount()};
+function repriceCart(){
+  cart=cart.filter(c=>S.products.some(p=>p.id===c.pid));
+  cart.forEach(c=>{const p=S.products.find(x=>x.id===c.pid);c.name=p.name;if(!p.gift)c.price=p.price+(c.fabric==='Silk'?p.silk:0)+(c.fit==='self'?lengthExtra(+c.length):0)});
+  saveCart();
+}
 const money=n=>S.settings.currency+(Math.round(n*100)/100).toLocaleString('en-US');
 const prod=id=>S.products.find(p=>p.id===id);
 const imgFor=p=>IMG[p.img]||IMG.rasp1;
@@ -867,28 +896,58 @@ function renderBagCount(){$('#bagCount').textContent=cart.reduce((a,c)=>a+c.qty,
 const sub=()=>cart.reduce((a,c)=>a+c.price*c.qty,0);
 const fee=s=>s>=S.settings.freeOver||s===0?0:+S.settings.delivery;
 let step='bag';
-let coDraft={};
+let coDraft={},promo=null,promoMsg=null,placing=false;
+const promoOff=s=>!promo||s<=0?0:Math.round(Math.min(s,promo.kind==='percent'?s*promo.value/100:promo.value)*100)/100;
+const promoLabel=p=>p.kind==='percent'?`${+p.value}% off`:`${money(p.value)} off`;
+const cartPayload=()=>cart.map(({pid,fit,gift,fabric,length,width,shoulders,qty,price})=>({pid,fit,gift,fabric,length,width,shoulders,qty,price}));
 function readCheckout(){
   const f=$('#coForm');if(!f)return;
   const d=Object.fromEntries(new FormData(f));
-  coDraft={name:d.name||'',email:d.email||'',phone:d.phone||'',city:d.city||'',address:d.address||'',building:d.building||'',window:d.window||'',note:d.note||'',agree:!!f.querySelector('[name=agree]')?.checked};
+  coDraft={name:d.name||'',email:d.email||'',phone:d.phone||'',city:d.city||'',address:d.address||'',building:d.building||'',window:d.window||'',note:d.note||'',code:d.code||'',agree:!!f.querySelector('[name=agree]')?.checked};
 }
-function placeOrder(){
-  const f=$('#coForm');if(!f)return;
+async function applyPromo(){
+  readCheckout();
+  if(promo){promo=null;promoMsg=null;coDraft.code='';drawBag();return}
+  const code=(coDraft.code||'').trim();
+  if(!code){promoMsg={bad:true,text:'Enter a code first.'};drawBag();return}
+  try{
+    const d=await api('discount',{method:'POST',body:{code,items:cartPayload(),phone:coDraft.phone,email:coDraft.email}});
+    promo={code:d.code,kind:d.kind,value:d.value};promoMsg={bad:false,text:`${d.code} applied, ${promoLabel(d)}.`};
+  }catch(e){promo=null;promoMsg={bad:true,text:e.message}}
+  drawBag();
+}
+async function placeOrder(){
+  const f=$('#coForm');if(!f||placing)return;
   readCheckout();
   const d=coDraft;
   const err=$('#coErr');
   const emailOk=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim());
   if(!d.name.trim()||!emailOk||d.phone.replace(/\D/g,'').length<7||!d.address.trim()||!d.building.trim()){err.hidden=false;err.textContent='Please add your name, a real email, a WhatsApp number, your street, and a building, floor, or landmark.';return}
   if(!d.agree){err.hidden=false;err.textContent='Please read and agree to the order agreement before the order can be finished.';return}
-  const s=sub(),fe=fee(s);
-  const id='F'+(1041+S.orders.length+Math.floor(Math.random()*9));
   const customer={name:d.name.trim(),email:d.email.trim(),phone:d.phone.trim(),city:d.city,address:d.address.trim(),building:d.building.trim(),window:d.window,agreed:true};
-  const order={id,date:Date.now(),customer,items:cart.map(({pid,name,fit,gift,fabric,length,width,shoulders,color,qty,price})=>({pid,name,fit,gift,fabric,length,width,shoulders,...(color?{color}:{}),qty,price})),subtotal:s,delivery:fe,total:s+fe,status:'new',note:(d.note||'').trim()};
-  S.orders.push(order);
-  order.items.forEach(it=>{const p=prod(it.pid);if(p)p.stock=Math.max(0,p.stock-it.qty)});
-  save();cart=[];saveCart();coDraft={};renderGrid();
+  let order;
+  if(ONLINE){
+    const btn=$('[data-place]',drawer);placing=true;btn.disabled=true;btn.textContent='Placing your order…';
+    try{order=(await api('orders',{method:'POST',body:{customer,items:cartPayload(),note:(d.note||'').trim(),code:promo?.code||''}})).order}
+    catch(e){
+      placing=false;
+      if(e.data?.field==='code'){promo=null;promoMsg={bad:true,text:e.message};drawBag();return}
+      await syncStore();renderGrid();drawBag();
+      const er=$('#coErr');if(er){er.hidden=false;er.textContent=e.message}
+      return;
+    }
+    placing=false;syncStore().then(renderGrid);
+  }else{
+    const s=sub(),fe=fee(s);
+    const id='F'+(1041+S.orders.length+Math.floor(Math.random()*9));
+    order={id,date:Date.now(),customer,items:cart.map(({pid,name,fit,gift,fabric,length,width,shoulders,color,qty,price})=>({pid,name,fit,gift,fabric,length,width,shoulders,...(color?{color}:{}),qty,price})),subtotal:s,delivery:fe,total:s+fe,status:'new',note:(d.note||'').trim()};
+    S.orders.push(order);
+    order.items.forEach(it=>{const p=prod(it.pid);if(p)p.stock=Math.max(0,p.stock-it.qty)});
+    save();
+  }
+  cart=[];saveCart();coDraft={};promo=null;promoMsg=null;renderGrid();
   step='done';
+  const id=order.id;
   const needsExpert=order.items.some(i=>i.fit==='expert');
   const lines=order.items.map((i,n)=>`${n+1}. ${i.qty} × ${i.name}${i.gift?' (gift)':''}${i.fabric?`, ${i.fabric}`:''}${i.fit==='self'?`, length ${i.length} cm, flat width ${i.width} cm, shoulders ${i.shoulders} cm`:''}${i.fit==='expert'?', expert fitting requested':''}, ${money(i.price)} each`).join('\n');
   const msg=[
@@ -907,6 +966,7 @@ function placeOrder(){
     lines,
     '',
     `Subtotal: ${money(order.subtotal)}`,
+    order.discount?`Discount (${order.code}): -${money(order.discount)}`:'',
     `Delivery: ${order.delivery?money(order.delivery):'Free'}`,
     `Total: ${money(order.total)}`,
     '',
@@ -921,12 +981,12 @@ function placeOrder(){
   burst(innerWidth/2,innerHeight/2,26);
 }
 function drawBag(){
-  const s=sub(),f=fee(s);
+  const s=sub(),f=fee(s),off=promoOff(s);
   if(step==='done'){return}
   if(!cart.length){drawer.innerHTML=`<div class="sheet-h"><h3>Your bag</h3><button class="iconbtn" data-x aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><div class="sheet-b"><div class="empty"><img src="${IMG.rasp2}" alt=""><p>Your bag is empty, for now.</p><button class="btn ghost" data-shop>Discover the collection</button></div></div>`;
     $('[data-x]',drawer).onclick=closeSheets;$('[data-shop]',drawer).onclick=()=>{closeSheets();location.hash='collection'};return}
   const lines=cart.map((c,i)=>`<div class="line">${c.img==='gift'?`<div style="width:72px;height:96px">${giftArt()}</div>`:`<img src="${IMG[c.img]}" alt="">`}<div style="min-width:0"><b style="font-family:var(--f-display);font-size:1.15rem;font-weight:400">${esc(c.name)}</b><div class="meta">${itemDetails(c)||'Gift card'}</div><div class="qty" style="margin-top:.5rem"><button data-dq="${i}" data-d="-1" aria-label="Less">−</button><span>${c.qty}</span><button data-dq="${i}" data-d="1" aria-label="More">+</button></div><br><button class="rm" data-rm="${i}">Remove</button></div><b style="font-variant-numeric:tabular-nums">${money(c.price*c.qty)}</b></div>`).join('');
-  const totals=`<div class="sum"><span>Subtotal</span><span>${money(s)}</span></div><div class="sum"><span>Delivery</span><span>${f?money(f):'Free'}</span></div>${f?`<div class="a-note" style="color:var(--muted);font-size:.8rem">Free delivery from ${money(S.settings.freeOver)}</div>`:''}<div class="sum total"><span>Total</span><span>${money(s+f)}</span></div>`;
+  const totals=`<div class="sum"><span>Subtotal</span><span>${money(s)}</span></div>${off?`<div class="sum"><span>Discount · ${esc(promo.code)}</span><span>−${money(off)}</span></div>`:''}<div class="sum"><span>Delivery</span><span>${f?money(f):'Free'}</span></div>${f?`<div class="a-note" style="color:var(--muted);font-size:.8rem">Free delivery from ${money(S.settings.freeOver)}</div>`:''}<div class="sum total"><span>Total</span><span>${money(s-off+f)}</span></div>`;
   if(step==='bag'){
     drawer.innerHTML=`<div class="sheet-h"><h3>Your bag</h3><button class="iconbtn" data-x aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><div class="sheet-b">${lines}</div><div class="sheet-f">${totals}<button class="btn" data-next>Checkout</button></div>`;
   }else{
@@ -940,13 +1000,16 @@ function drawBag(){
       <div class="field"><label for="co-bldg">Building, floor, or landmark</label><input id="co-bldg" name="building" autocomplete="address-line2" required value="${esc(coDraft.building||'')}"></div>
       <div class="field"><label for="co-when">Preferred delivery time</label><select id="co-when" name="window">${['Morning, 9 to 13','Afternoon, 13 to 17','Evening, 17 to 20','Whenever suits the house'].map(w=>`<option ${coDraft.window===w?'selected':''}>${esc(w)}</option>`).join('')}</select></div>
       <div class="field"><label for="co-note">Note for the house</label><textarea id="co-note" name="note" rows="2" placeholder="Gift message, gate code, anything the atelier should know">${esc(coDraft.note||'')}</textarea></div>
+      ${ONLINE?`<div class="field"><label for="co-code">Discount code</label><div class="promo"><input id="co-code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Optional" value="${esc(promo?promo.code:coDraft.code||'')}" ${promo?'readonly':''}><button type="button" class="btn ghost" data-promo>${promo?'Remove':'Apply'}</button></div>${promoMsg?`<p class="${promoMsg.bad?'err':'promo-ok'}">${esc(promoMsg.text)}</p>`:''}</div>`:''}
       <label class="agree"><input type="checkbox" name="agree" ${coDraft.agree?'checked':''}><span>I have read and agree to the <a href="policy.html" target="_blank" rel="noopener">order agreement</a> before this order is finished. Made-to-measure pieces are prepared to the details in this bag, and fifty percent of a gift card is non-refundable.</span></label>
       <p class="a-note" style="color:var(--muted);font-size:.85rem">Cash on delivery in Lebanon. Every field above is sent with your order on WhatsApp so the house can confirm it.</p>
       <p class="err" id="coErr" hidden></p>
     </form></div>
-    <div class="sheet-f">${totals}<button class="btn" data-place>Place order · ${money(s+f)}</button><button class="btn ghost" data-backbag>Back to bag</button></div>`;
+    <div class="sheet-f">${totals}<button class="btn" data-place>Place order · ${money(s-off+f)}</button><button class="btn ghost" data-backbag>Back to bag</button></div>`;
     $('[data-backbag]',drawer).onclick=()=>{readCheckout();step='bag';drawBag()};
     $('[data-place]',drawer).onclick=placeOrder;
+    const pr=$('[data-promo]',drawer);if(pr)pr.onclick=applyPromo;
+    const ci=$('#co-code',drawer);if(ci)ci.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();applyPromo()}};
   }
   $('[data-x]',drawer).onclick=closeSheets;
   $('[data-next]',drawer)&&($('[data-next]',drawer).onclick=()=>{step='form';drawBag()});
@@ -1017,6 +1080,7 @@ const IC={
  whatsapp:'<svg viewBox="0 0 24 24" fill="none" stroke="#3DBA80" stroke-width="1.8"><path d="M4 20l1.3-3.8A8 8 0 1 1 8 19l-4 1Z"/></svg>',
  customers:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M15 14.5a5 5 0 0 1 6.5 5"/></svg>',
  analytics:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20v-4M8 20v-7M12 20v-5M16 20v-8M20 20v-11M4 11l5-4 4 3 7-6M16 4h4v4"/></svg>',
+ codes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12V4.5A1.5 1.5 0 0 1 4.5 3H12l9 9-9 9-9-9Z"/><circle cx="7.5" cy="7.5" r="1.5"/><path d="M9.5 15.5l6-6"/></svg>',
  settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2.5l2 2.3 3-.5.8 2.9 2.7 1.4-1 2.9 1 2.9-2.7 1.4-.8 2.9-3-.5-2 2.3-2-2.3-3 .5-.8-2.9L3.5 15.4l1-2.9-1-2.9 2.7-1.4.8-2.9 3 .5 2-2.3Z"/></svg>'
 };
 const STAT=['new','confirmed','shipped','delivered','cancelled'];
@@ -1032,10 +1096,10 @@ function renderAdmin(){
   const L=live(),rev=L.reduce((a,o)=>a+o.total,0),newC=S.orders.filter(o=>o.status==='new').length;
   const low=S.products.filter(p=>p.stock<=3).length;const hasSample=S.orders.some(o=>o.sample);
   const top=`<div class="a-top"><div class="brand"><img src="${IMG.logoGold}" alt="FELINA"><span>Admin</span></div><div style="display:flex;gap:.5rem;flex-wrap:wrap"><button class="a-link" data-logout type="button">Log out</button><a class="a-link" href="#top">View store ↗</a></div></div>`;
-  let h='';
+  let h=ONLINE?'':`<div class="a-card a-note" style="margin-bottom:1rem;border:1px solid var(--warn)">Not connected to the shared store. Changes made here stay on this device only.</div>`;
   if(aView==='home'){
     const hr=new Date().getHours();
-    h=`<div class="a-hello"><h1>${hr<12?'Good morning':hr<18?'Good afternoon':'Good evening'}, FELINA</h1><p>${newC?`${newC} new order${newC>1?'s':''} waiting for confirmation.`:'No new orders right now.'}${low?` ${low} product${low>1?'s are':' is'} running low.`:''}</p></div>
+    h+=`<div class="a-hello"><h1>${hr<12?'Good morning':hr<18?'Good afternoon':'Good evening'}, FELINA</h1><p>${newC?`${newC} new order${newC>1?'s':''} waiting for confirmation.`:'No new orders right now.'}${low?` ${low} product${low>1?'s are':' is'} running low.`:''}</p></div>
     <div class="kpis"><div class="kpi"><b>${money(rev)}</b><span>Revenue</span></div><div class="kpi"><b>${L.length}</b><span>Orders</span></div><div class="kpi"><b>${money(L.length?rev/L.length:0)}</b><span>Average order</span></div><div class="kpi"><b>${customers().length}</b><span>Customers</span></div></div>
     <div class="tiles">
       ${tile('orders','Orders','Website purchases and status',newC)}
@@ -1043,35 +1107,37 @@ function renderAdmin(){
       ${tile('whatsapp','WhatsApp','Customer conversations')}
       ${tile('customers','Customers','Profiles and order history')}
       ${tile('analytics','Analytics','Sales and performance')}
+      ${tile('codes','Discount codes','Create codes and set their limits')}
       ${tile('settings','Settings','Delivery and store setup')}
     </div>
     ${hasSample?`<p class="a-note" style="margin-top:1.2rem">Showing sample orders marked <span class="sample">Sample</span> so you can see how everything works. Remove them in Settings.</p>`:''}`;
   }
   if(aView==='orders'){
     const list=S.orders.filter(o=>oFilter==='all'||o.status===oFilter).sort((a,b)=>b.date-a.date);
-    h=aHead('Orders')+`<div class="filters">${['all',...STAT].map(s=>`<button data-of="${s}" aria-pressed="${oFilter===s}">${cap(s)} ${s==='all'?S.orders.length:S.orders.filter(o=>o.status===s).length}</button>`).join('')}</div>
+    h+=aHead('Orders')+`<div class="filters">${['all',...STAT].map(s=>`<button data-of="${s}" aria-pressed="${oFilter===s}">${cap(s)} ${s==='all'?S.orders.length:S.orders.filter(o=>o.status===s).length}</button>`).join('')}</div>
     <div class="a-list">${list.map(o=>`<details class="a-card ord"><summary class="a-row"><div><div class="t">${o.id} · ${esc(o.customer.name)}${o.sample?'<span class="sample">Sample</span>':''}</div><div class="s">${fmtD(o.date)} · ${o.items.reduce((a,i)=>a+i.qty,0)} item${o.items.length>1?'s':''} · ${esc(o.customer.city)}</div></div><div style="text-align:right"><div class="t" style="font-variant-numeric:tabular-nums">${money(o.total)}</div><span class="pillst st-${o.status}">${cap(o.status)}</span></div></summary>
       <div class="ord-items">${o.items.map(i=>`<div class="a-row"><span>${i.qty} × ${esc(i.name)} <span class="s">${itemDetails(i)}</span></span><span>${money(i.price*i.qty)}</span></div>`).join('')}
+      ${o.discount?`<div class="a-row s"><span>Discount · ${esc(o.code||'')}</span><span>−${money(o.discount)}</span></div>`:''}
       <div class="a-row s"><span>Delivery</span><span>${o.delivery?money(o.delivery):'Free'}</span></div>
       <div class="s">${esc(o.customer.phone)}${o.customer.email?` · ${esc(o.customer.email)}`:''}<br>${esc(o.customer.address)}${o.customer.building?`, ${esc(o.customer.building)}`:''}${o.customer.window?`<br>${esc(o.customer.window)}`:''}${o.note?`<br>Note: ${esc(o.note)}`:''}</div></div>
       <div class="ord-actions"><label class="s" for="st-${o.id}">Status</label><select class="a-sel" id="st-${o.id}" data-st="${o.id}">${STAT.map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${cap(s)}</option>`).join('')}</select>
       <a class="a-btn wa" style="text-decoration:none" target="_blank" rel="noopener" href="${waLink(o.customer.phone,statusMsg(o))}">WhatsApp ${esc(o.customer.name.split(' ')[0])}</a></div></details>`).join('')||'<div class="a-card a-note">No orders with this status.</div>'}</div>`;
   }
   if(aView==='products'){
-    h=aHead('Products')+`<p class="a-note">Changes go live on the store instantly. Silk adds the silk price on top of the base price.</p><div class="a-list">${S.products.map(p=>`<div class="a-card prod-ed">${p.gift?`<div style="width:64px;height:84px;border-radius:10px;overflow:hidden">${giftArt()}</div>`:`<img src="${imgFor(p)}" alt="">`}<div style="display:grid;gap:.7rem;min-width:0">
+    h+=aHead('Products')+`<p class="a-note">Changes go live on the store instantly. Silk adds the silk price on top of the base price.</p><div class="a-list">${S.products.map(p=>`<div class="a-card prod-ed">${p.gift?`<div style="width:64px;height:84px;border-radius:10px;overflow:hidden">${giftArt()}</div>`:`<img src="${imgFor(p)}" alt="">`}<div style="display:grid;gap:.7rem;min-width:0">
       <div class="a-row"><div><div class="t">${esc(p.name)}</div><div class="s">${p.cat==='robes'?'Robes':'Exclusive'} · <span class="${p.stock<=0?'stock-out':p.stock<=3?'stock-low':''}">${p.stock<=0?'Sold out':p.stock+' in stock'}</span></div></div><button class="toggle" role="switch" aria-checked="${p.visible}" aria-label="Show ${esc(p.name)} on store" data-vis="${p.id}"></button></div>
       <div class="g"><label>Name<input class="a-in" id="pn-${p.id}" data-pf="name" data-pid="${p.id}" value="${esc(p.name)}"></label><label>Price (${S.settings.currency})<input class="a-in" id="pp-${p.id}" type="number" min="0" data-pf="price" data-pid="${p.id}" value="${p.price}"></label>${p.gift?'':`<label>Silk extra<input class="a-in" id="ps-${p.id}" type="number" min="0" data-pf="silk" data-pid="${p.id}" value="${p.silk}"></label>`}<label>Stock<input class="a-in" id="pk-${p.id}" type="number" min="0" data-pf="stock" data-pid="${p.id}" value="${p.stock}"></label><label>Collection<select class="a-in" id="pc-${p.id}" data-pf="cat" data-pid="${p.id}"><option value="robes" ${p.cat==='robes'?'selected':''}>Robes</option><option value="exclusive" ${p.cat==='exclusive'?'selected':''}>Exclusive</option></select></label></div>
       <label class="s" style="display:grid;gap:.2rem;font-size:.72rem">Description<textarea class="a-in" id="pd-${p.id}" rows="2" data-pf="desc" data-pid="${p.id}">${esc(p.desc)}</textarea></label></div></div>`).join('')}</div>`;
   }
   if(aView==='whatsapp'){
     const cs=customers();
-    h=aHead('WhatsApp')+`<div class="a-card"><div class="a-row"><div><div class="t">Store number</div><div class="s">${esc(S.settings.whatsapp)}</div></div><button class="a-btn sec" data-go="settings">Change</button></div></div>
+    h+=aHead('WhatsApp')+`<div class="a-card"><div class="a-row"><div><div class="t">Store number</div><div class="s">${esc(S.settings.whatsapp)}</div></div><button class="a-btn sec" data-go="settings">Change</button></div></div>
     <div class="a-grid2"><div class="a-card" style="display:grid;gap:.6rem"><div class="t">Quick replies</div>${Object.entries(TPL).map(([k,v])=>`<div class="tpl">${esc(v('{name}','{order}'))}</div>`).join('')}<p class="a-note">Each conversation below opens WhatsApp with the right reply already written.</p></div>
     <div class="a-list">${cs.map(c=>{const last=c.orders.sort((a,b)=>b.date-a.date)[0];return `<div class="a-card a-row"><div style="min-width:0"><div class="t">${esc(c.name)}${c.sample?'<span class="sample">Sample</span>':''}</div><div class="s">${esc(c.phone)} · last order ${last.id}, ${cap(last.status)}</div></div><a class="a-btn wa" style="text-decoration:none" target="_blank" rel="noopener" href="${waLink(c.phone,statusMsg(last))}">Chat</a></div>`}).join('')||'<div class="a-card a-note">Conversations appear here after the first order.</div>'}</div></div>
     <p class="a-note">WhatsApp opens in a new tab. If it doesn't open on your device, copy the number from the list.</p>`;
   }
   if(aView==='customers'){
-    h=aHead('Customers')+`<div class="a-list">${customers().map(c=>`<details class="a-card ord"><summary class="a-row"><div style="min-width:0"><div class="t">${esc(c.name)}${c.sample?'<span class="sample">Sample</span>':''}</div><div class="s">${esc(c.phone)}${c.email?` · ${esc(c.email)}`:''} · ${esc(c.city)}</div></div><div style="text-align:right"><div class="t">${money(c.spent)}</div><div class="s">${c.orders.length} order${c.orders.length>1?'s':''}</div></div></summary><div class="ord-items">${c.orders.map(o=>`<div class="a-row"><span>${o.id} · ${fmtD(o.date)}<br><span class="s">${o.items.map(i=>i.qty+'× '+esc(i.name)).join(', ')}</span></span><span>${money(o.total)}<br><span class="pillst st-${o.status}">${cap(o.status)}</span></span></div>`).join('')}<div class="s">${esc(c.address)}</div></div></details>`).join('')||'<div class="a-card a-note">Customers appear here after their first order.</div>'}</div>`;
+    h+=aHead('Customers')+`<div class="a-list">${customers().map(c=>`<details class="a-card ord"><summary class="a-row"><div style="min-width:0"><div class="t">${esc(c.name)}${c.sample?'<span class="sample">Sample</span>':''}</div><div class="s">${esc(c.phone)}${c.email?` · ${esc(c.email)}`:''} · ${esc(c.city)}</div></div><div style="text-align:right"><div class="t">${money(c.spent)}</div><div class="s">${c.orders.length} order${c.orders.length>1?'s':''}</div></div></summary><div class="ord-items">${c.orders.map(o=>`<div class="a-row"><span>${o.id} · ${fmtD(o.date)}<br><span class="s">${o.items.map(i=>i.qty+'× '+esc(i.name)).join(', ')}</span></span><span>${money(o.total)}<br><span class="pillst st-${o.status}">${cap(o.status)}</span></span></div>`).join('')}<div class="s">${esc(c.address)}</div></div></details>`).join('')||'<div class="a-card a-note">Customers appear here after their first order.</div>'}</div>`;
   }
   if(aView==='analytics'){
     const D=864e5,today=new Date();today.setHours(0,0,0,0);const days=[...Array(14)].map((_,i)=>today.getTime()-(13-i)*D);
@@ -1083,13 +1149,13 @@ function renderAdmin(){
     const byP={};L.forEach(o=>o.items.forEach(i=>{byP[i.name]=(byP[i.name]||0)+i.price*i.qty}));const tp=Object.entries(byP).sort((a,b)=>b[1]-a[1]);const tmax=tp[0]?.[1]||1;
     const silk=L.flatMap(o=>o.items).filter(i=>i.fabric==='Silk').reduce((a,i)=>a+i.qty,0),satin=L.flatMap(o=>o.items).filter(i=>i.fabric==='Satin').reduce((a,i)=>a+i.qty,0);
     const last7=vals.slice(7).reduce((a,b)=>a+b,0),prev7=vals.slice(0,7).reduce((a,b)=>a+b,0);
-    h=aHead('Analytics')+`<div class="kpis"><div class="kpi"><b>${money(last7)}</b><span>Last 7 days</span></div><div class="kpi"><b>${prev7?((last7-prev7)/prev7*100>0?'+':'')+Math.round((last7-prev7)/prev7*100)+'%':'—'}</b><span>vs previous 7 days</span></div><div class="kpi"><b>${satin}:${silk}</b><span>Satin to silk</span></div><div class="kpi"><b>${S.orders.filter(o=>o.status==='cancelled').length}</b><span>Cancelled</span></div></div>
+    h+=aHead('Analytics')+`<div class="kpis"><div class="kpi"><b>${money(last7)}</b><span>Last 7 days</span></div><div class="kpi"><b>${prev7?((last7-prev7)/prev7*100>0?'+':'')+Math.round((last7-prev7)/prev7*100)+'%':'—'}</b><span>vs previous 7 days</span></div><div class="kpi"><b>${satin}:${silk}</b><span>Satin to silk</span></div><div class="kpi"><b>${S.orders.filter(o=>o.status==='cancelled').length}</b><span>Cancelled</span></div></div>
     <div class="a-card"><div class="t" style="margin-bottom:.6rem">Revenue, last 14 days</div><div style="overflow-x:auto"><svg class="chart" viewBox="0 0 ${w} ${hh}" role="img" aria-label="Daily revenue bar chart">${grid}${bars}</svg></div></div>
     <div class="a-card"><div class="t" style="margin-bottom:.8rem">Best sellers</div><div class="bars-h">${tp.map(([n,v])=>`<div class="bar-h"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(n)}</span><i style="width:${v/tmax*100}%"></i><span class="v">${money(v)}</span></div>`).join('')||'<p class="a-note">No sales yet.</p>'}</div></div>`;
   }
   if(aView==='settings'){
     const st=S.settings;
-    h=aHead('Settings')+`<div class="a-card a-row"><div><div class="t">Store open</div><div class="s">When off, customers can browse but can't add to bag.</div></div><button class="toggle" role="switch" aria-checked="${st.open}" aria-label="Store open" data-open></button></div>
+    h+=aHead('Settings')+`<div class="a-card a-row"><div><div class="t">Store open</div><div class="s">When off, customers can browse but can't add to bag.</div></div><button class="toggle" role="switch" aria-checked="${st.open}" aria-label="Store open" data-open></button></div>
     <div class="a-card" style="display:grid;gap:.9rem"><div class="t">Delivery</div><div class="a-grid2">
       <label class="s" style="display:grid;gap:.3rem">Delivery fee (${st.currency})<input class="a-in" id="set-del" type="number" min="0" data-set="delivery" value="${st.delivery}"></label>
       <label class="s" style="display:grid;gap:.3rem">Free delivery from (${st.currency})<input class="a-in" id="set-free" type="number" min="0" data-set="freeOver" value="${st.freeOver}"></label></div>
@@ -1101,12 +1167,72 @@ function renderAdmin(){
       <label class="s" style="display:grid;gap:.3rem">Current password<input class="a-in" id="pw-cur" type="password" autocomplete="current-password"></label>
       <label class="s" style="display:grid;gap:.3rem">New password<input class="a-in" id="pw-new" type="password" autocomplete="new-password" minlength="8"></label>
       <button class="a-btn" type="button" data-pw>Update password</button></div>
-    <div class="a-card" style="display:grid;gap:.7rem"><div class="t">Data</div><p class="a-note">Store data is saved in this browser.</p><div class="ord-actions"><button class="a-btn sec" data-clear-sample ${hasSample?'':'disabled'}>Remove sample orders</button><button class="a-btn sec" data-reset>${resetArm?'Tap again to reset everything':'Reset store to start'}</button></div></div>`;
+    ${ONLINE?`${LEGACY&&!legacyDone?`<div class="a-card" style="display:grid;gap:.7rem;border:1px solid var(--warn)"><div class="t">Older copy on this device</div><p class="a-note">This browser still holds products, prices and settings saved before the store was shared. If this is the device where the latest changes were made, upload them so every phone and laptop uses the same copy.</p><div class="ord-actions"><button class="a-btn" data-import>Upload this device's copy</button><button class="a-btn sec" data-import-skip>Discard it</button></div></div>`:''}
+    <div class="a-card" style="display:grid;gap:.7rem"><div class="t">Data</div><p class="a-note">Products, settings, orders and codes are saved in the house database, so every admin sees the same thing on any device.</p></div>`
+    :`<div class="a-card" style="display:grid;gap:.7rem"><div class="t">Data</div><p class="a-note">Store data is saved in this browser.</p><div class="ord-actions"><button class="a-btn sec" data-clear-sample ${hasSample?'':'disabled'}>Remove sample orders</button><button class="a-btn sec" data-reset>${resetArm?'Tap again to reset everything':'Reset store to start'}</button></div></div>`}`;
+  }
+  if(aView==='codes'){
+    const now=Date.now();
+    h+=aHead('Discount codes')+(ONLINE?`<p class="a-note">Customers type the code at checkout. Turn a code off at any time and it stops working straight away.</p>
+    ${codeEdit?codeForm():`<div class="ord-actions"><button class="a-btn" data-code-new>New code</button></div>`}
+    <div class="a-list">${CODES.map(c=>{const st=codeState(c,now);return `<div class="a-card" style="display:grid;gap:.7rem">
+      <div class="a-row"><div style="min-width:0"><div class="t" style="letter-spacing:.06em">${esc(c.code)} <span class="pillst ${st[1]}">${st[0]}</span></div><div class="s">${codeSummary(c)}</div>${c.note?`<div class="s">${esc(c.note)}</div>`:''}</div><button class="toggle" role="switch" aria-checked="${c.active}" aria-label="Turn ${esc(c.code)} ${c.active?'off':'on'}" data-code-toggle="${esc(c.code)}"></button></div>
+      <div class="ord-actions"><button class="a-btn sec" data-code-edit="${esc(c.code)}">Edit</button><button class="a-btn sec" data-code-del="${esc(c.code)}">${delArm===c.code?'Tap again to delete':'Delete'}</button></div></div>`}).join('')||'<div class="a-card a-note">No codes yet. Create one and share it with your customers.</div>'}</div>`
+    :`<div class="a-card a-note">Discount codes need the shared store, so they only work on the live site.</div>`);
   }
   AR.innerHTML=top+`<div class="a-panel">${h}</div>`;
   bindAdmin();
 }
-let resetArm=false;
+let resetArm=false,codeEdit=null,delArm=null,legacyDone=false;
+const ymd=t=>{const d=new Date(t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const dayD=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+function codeState(c,now){
+  if(!c.active)return ['Off','st-cancelled'];
+  if(c.startsAt&&now<c.startsAt)return ['Scheduled','st-confirmed'];
+  if(c.endsAt&&now>c.endsAt)return ['Expired','st-cancelled'];
+  if(c.maxUses!==null&&c.used>=c.maxUses)return ['Used up','st-cancelled'];
+  return ['Active','st-delivered'];
+}
+function codeSummary(c){
+  return [c.kind==='percent'?`${+c.value}% off`:`${money(c.value)} off`,
+    c.maxUses!==null?`${c.used} of ${c.maxUses} used`:`${c.used} used, no total limit`,
+    c.perCustomer!==null?`${c.perCustomer} per customer`:'no limit per customer',
+    c.startsAt||c.endsAt?`valid ${c.startsAt?'from '+dayD(c.startsAt):''}${c.startsAt&&c.endsAt?' ':''}${c.endsAt?'until '+dayD(c.endsAt):''}`:'no end date'
+  ].map(esc).join(' · ');
+}
+function codeForm(){
+  const c=codeEdit==='new'?{code:'',kind:'percent',value:'',maxUses:null,perCustomer:1,startsAt:null,endsAt:null,active:true,note:''}:CODES.find(x=>x.code===codeEdit);
+  if(!c)return '';
+  const L='class="s" style="display:grid;gap:.3rem"';
+  return `<form class="a-card" id="codeForm" style="display:grid;gap:.9rem" novalidate><div class="t">${codeEdit==='new'?'New code':'Edit '+esc(c.code)}</div>
+    <div class="a-grid2">
+      <label ${L}>Code<input class="a-in" name="code" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="FELINA10" value="${esc(c.code)}" ${codeEdit==='new'?'':'disabled'} style="text-transform:uppercase"></label>
+      <label ${L}>Note, only admins see it<input class="a-in" name="note" maxlength="120" placeholder="Instagram launch" value="${esc(c.note)}"></label>
+      <label ${L}>Discount type<select class="a-in" name="kind"><option value="percent" ${c.kind==='percent'?'selected':''}>Percentage off</option><option value="amount" ${c.kind==='amount'?'selected':''}>Fixed amount off (${esc(S.settings.currency)})</option></select></label>
+      <label ${L}>Discount<input class="a-in" name="value" type="number" min="0" step="0.01" inputmode="decimal" placeholder="10" value="${c.value===''?'':c.value}"></label>
+      <label ${L}>Total uses<input class="a-in" name="maxUses" type="number" min="1" step="1" inputmode="numeric" placeholder="No limit" value="${c.maxUses??''}"><span class="a-note">10 means only the first 10 orders can use it.</span></label>
+      <label ${L}>Uses per customer<input class="a-in" name="perCustomer" type="number" min="1" step="1" inputmode="numeric" placeholder="No limit" value="${c.perCustomer??''}"><span class="a-note">Matched by WhatsApp number or email.</span></label>
+      <label ${L}>Starts on<input class="a-in" name="starts" type="date" value="${c.startsAt?ymd(c.startsAt):''}"><span class="a-note">Empty means it works right away.</span></label>
+      <label ${L}>Last day<input class="a-in" name="ends" type="date" value="${c.endsAt?ymd(c.endsAt):''}"><span class="a-note">Empty means it never expires.</span></label>
+    </div>
+    <label class="s" style="display:flex;gap:.6rem;align-items:center"><input type="checkbox" name="active" ${c.active?'checked':''} style="width:18px;height:18px"> Turned on</label>
+    <p class="err" id="codeErr" hidden style="color:var(--bad)"></p>
+    <div class="ord-actions"><button class="a-btn" type="submit">Save code</button><button class="a-btn sec" type="button" data-code-cancel>Cancel</button></div></form>`;
+}
+async function refreshAdmin(){
+  if(!ONLINE)return renderAdmin();
+  try{
+    const [st,os,cs]=await Promise.all([api('store'),api('orders'),api('codes')]);
+    applyStore(st);S.orders=os.orders;CODES=cs.codes;renderGrid();paintFoot();
+    if(location.hash==='#admin'&&adminOk)renderAdmin();
+  }catch(e){
+    if(e.status===401){adminOk=false;if(location.hash==='#admin')renderLogin()}
+    else toast(e.message);
+  }
+}
+function remote(path,opts){
+  return api(path,opts).catch(e=>{toast(e.message);if(e.status===401){adminOk=false;renderLogin()}else refreshAdmin();throw e});
+}
 const TPL={
   new:(n,o)=>`Hi ${n}, thank you for your FELINA order ${o}! Could you confirm your size and a good delivery time?`,
   shipped:(n,o)=>`Hi ${n}, your FELINA order ${o} is on its way to you today.`,
@@ -1118,16 +1244,41 @@ function bindAdmin(){
   $$('[data-go]',AR).forEach(b=>b.onclick=()=>{aView=b.dataset.go;renderAdmin();scrollTo(0,0)});
   $$('[data-home]',AR).forEach(b=>b.onclick=()=>{aView='home';renderAdmin()});
   $$('[data-of]',AR).forEach(b=>b.onclick=()=>{oFilter=b.dataset.of;renderAdmin()});
-  $$('[data-st]',AR).forEach(s=>s.onchange=()=>{const o=S.orders.find(x=>x.id===s.dataset.st);o.status=s.value;save();toast(`${o.id} marked ${s.value}`);renderAdmin()});
-  $$('[data-pf]',AR).forEach(i=>i.onchange=()=>{const p=prod(i.dataset.pid),f=i.dataset.pf;p[f]=['price','silk','stock'].includes(f)?Math.max(0,+i.value||0):i.value;save();renderGrid();toast('Saved');renderAdmin()});
-  $$('[data-vis]',AR).forEach(b=>b.onclick=()=>{const p=prod(b.dataset.vis);p.visible=!p.visible;save();renderGrid();renderAdmin();toast(p.visible?`${p.name} is visible`:`${p.name} is hidden`)});
-  $$('[data-set]',AR).forEach(i=>i.onchange=()=>{const k=i.dataset.set;S.settings[k]=['delivery','freeOver'].includes(k)?Math.max(0,+i.value||0):i.value.trim();save();renderGrid();paintFoot();toast('Settings saved')});
-  const op=$('[data-open]',AR);op&&(op.onclick=()=>{S.settings.open=!S.settings.open;save();renderAdmin();toast(S.settings.open?'Store is open':'Store is closed')});
+  const commit=(path,body,msg)=>ONLINE?remote(path,{method:'PATCH',body}).then(()=>toast(msg),()=>{}):(save(),toast(msg));
+  $$('[data-st]',AR).forEach(s=>s.onchange=()=>{const o=S.orders.find(x=>x.id===s.dataset.st);o.status=s.value;commit('orders/'+encodeURIComponent(o.id),{status:o.status},`${o.id} marked ${s.value}`);renderAdmin()});
+  $$('[data-pf]',AR).forEach(i=>i.onchange=()=>{const p=prod(i.dataset.pid),f=i.dataset.pf;p[f]=['price','silk','stock'].includes(f)?Math.max(0,+i.value||0):i.value;commit('products/'+encodeURIComponent(p.id),{[f]:p[f]},'Saved');renderGrid();renderAdmin()});
+  $$('[data-vis]',AR).forEach(b=>b.onclick=()=>{const p=prod(b.dataset.vis);p.visible=!p.visible;commit('products/'+encodeURIComponent(p.id),{visible:p.visible},p.visible?`${p.name} is visible`:`${p.name} is hidden`);renderGrid();renderAdmin()});
+  $$('[data-set]',AR).forEach(i=>i.onchange=()=>{const k=i.dataset.set;S.settings[k]=['delivery','freeOver'].includes(k)?Math.max(0,+i.value||0):i.value.trim();commit('settings',{[k]:S.settings[k]},'Settings saved');renderGrid();paintFoot()});
+  const op=$('[data-open]',AR);op&&(op.onclick=()=>{S.settings.open=!S.settings.open;commit('settings',{open:S.settings.open},S.settings.open?'Store is open':'Store is closed');renderAdmin()});
+  const im=$('[data-import]',AR);im&&(im.onclick=async()=>{im.disabled=true;try{await remote('import',{method:'POST',body:{products:LEGACY.products,settings:LEGACY.settings}});legacyDone=true;try{localStorage.removeItem(KEY)}catch(e){}toast('Uploaded. Every device now uses this copy.');refreshAdmin()}catch(e){im.disabled=false}});
+  const ims=$('[data-import-skip]',AR);ims&&(ims.onclick=()=>{legacyDone=true;try{localStorage.removeItem(KEY)}catch(e){}toast('Older copy discarded');renderAdmin()});
+  const cn=$('[data-code-new]',AR);cn&&(cn.onclick=()=>{codeEdit='new';delArm=null;renderAdmin();$('#codeForm [name=code]',AR)?.focus()});
+  $$('[data-code-edit]',AR).forEach(b=>b.onclick=()=>{codeEdit=b.dataset.codeEdit;delArm=null;renderAdmin();scrollTo(0,0)});
+  const cc=$('[data-code-cancel]',AR);cc&&(cc.onclick=()=>{codeEdit=null;renderAdmin()});
+  $$('[data-code-toggle]',AR).forEach(b=>b.onclick=async()=>{const c=CODES.find(x=>x.code===b.dataset.codeToggle);c.active=!c.active;renderAdmin();try{await remote('codes/'+encodeURIComponent(c.code),{method:'PATCH',body:{active:c.active}});toast(`${c.code} is ${c.active?'on':'off'}`)}catch(e){}});
+  $$('[data-code-del]',AR).forEach(b=>b.onclick=async()=>{const code=b.dataset.codeDel;if(delArm!==code){delArm=code;renderAdmin();setTimeout(()=>{if(delArm===code){delArm=null;aView==='codes'&&renderAdmin()}},4000);return}delArm=null;try{await remote('codes/'+encodeURIComponent(code),{method:'DELETE'});CODES=CODES.filter(x=>x.code!==code);if(codeEdit===code)codeEdit=null;toast(`${code} deleted`);renderAdmin()}catch(e){}});
+  const cf=$('#codeForm',AR);cf&&(cf.onsubmit=async e=>{
+    e.preventDefault();
+    const d=Object.fromEntries(new FormData(cf)),er=$('#codeErr',AR);
+    const body={kind:d.kind,value:d.value,maxUses:d.maxUses,perCustomer:d.perCustomer,note:d.note,active:!!cf.querySelector('[name=active]').checked,startsAt:d.starts?new Date(d.starts+'T00:00:00').getTime():null,endsAt:d.ends?new Date(d.ends+'T23:59:59.999').getTime():null};
+    const isNew=codeEdit==='new';if(isNew)body.code=(d.code||'').trim().toUpperCase();
+    const btn=cf.querySelector('[type=submit]');btn.disabled=true;
+    try{
+      const r=await api(isNew?'codes':'codes/'+encodeURIComponent(codeEdit),{method:isNew?'POST':'PATCH',body});
+      CODES=isNew?[r.code,...CODES]:CODES.map(x=>x.code===r.code.code?r.code:x);
+      codeEdit=null;toast(`${r.code.code} saved`);renderAdmin();
+    }catch(err){btn.disabled=false;if(err.status===401){adminOk=false;renderLogin();return}er.hidden=false;er.textContent=err.message}
+  });
   const cs=$('[data-clear-sample]',AR);cs&&(cs.onclick=()=>{S.orders=S.orders.filter(o=>!o.sample);save();toast('Sample orders removed');renderAdmin()});
   const rs=$('[data-reset]',AR);rs&&(rs.onclick=()=>{if(!resetArm){resetArm=true;renderAdmin();setTimeout(()=>{resetArm=false;aView==='settings'&&renderAdmin()},4000);return}resetArm=false;S=seed();save();renderGrid();toast('Store reset. The admin password is the original one again.');renderAdmin()});
-  const lo=$('[data-logout]',AR);lo&&(lo.onclick=()=>{sessionStorage.removeItem('felina.admin');adminOk=false;renderLogin()});
+  const lo=$('[data-logout]',AR);lo&&(lo.onclick=()=>{sessionStorage.removeItem('felina.admin');adminOk=false;if(ONLINE)api('logout',{method:'POST'}).catch(()=>{});renderLogin()});
   const pw=$('[data-pw]',AR);pw&&(pw.onclick=async()=>{
     const cur=$('#pw-cur').value, next=$('#pw-new').value;
+    if(ONLINE){
+      if(next.length<8){toast('Use at least 8 characters');return}
+      try{await api('password',{method:'PUT',body:{current:cur,next}});$('#pw-cur').value='';$('#pw-new').value='';toast('Password updated on every device')}catch(e){toast(e.message)}
+      return;
+    }
     if((await sha(cur))!==S.settings.adminPass){toast('Current password is wrong');return}
     if(next.length<8){toast('Use at least 8 characters');return}
     S.settings.adminPass=await sha(next);save();$('#pw-cur').value='';$('#pw-new').value='';toast('Password updated');
@@ -1145,7 +1296,13 @@ function renderLogin(){
   </form>`;
   $('#aLogin').onsubmit=async e=>{
     e.preventDefault();
-    if((await sha($('#aPass').value))!==S.settings.adminPass){$('#aErr').hidden=false;$('#aErr').textContent='That password does not open the door.';return}
+    const err=t=>{$('#aErr').hidden=false;$('#aErr').textContent=t};
+    if(ONLINE){
+      const b=$('#aLogin button[type=submit]');b.disabled=true;
+      try{await api('login',{method:'POST',body:{password:$('#aPass').value}})}catch(x){b.disabled=false;err(x.message);return}
+      adminOk=true;aView='home';renderAdmin();refreshAdmin();return;
+    }
+    if((await sha($('#aPass').value))!==S.settings.adminPass){err('That password does not open the door.');return}
     sessionStorage.setItem('felina.admin','1');adminOk=true;aView='home';renderAdmin();
   };
 }
@@ -1155,13 +1312,29 @@ let adminOk=sessionStorage.getItem('felina.admin')==='1';
 function route(){
   const adm=location.hash==='#admin';
   $('#store').hidden=adm;$('#admin').hidden=!adm;
-  if(adm){topBar.classList.remove('retracted');closeSheets();adminOk?renderAdmin():renderLogin();scrollTo(0,0)}else{if(!B.length)requestAnimationFrame(()=>{initBerries();requestAnimationFrame(tick)})}
+  if(adm){
+    topBar.classList.remove('retracted');closeSheets();scrollTo(0,0);
+    const wait=()=>{AR.innerHTML='<p class="a-note" style="padding:5rem 0;text-align:center">Opening the admin…</p>'};
+    if(!storeReady)wait();
+    else if(ONLINE){
+      if(adminOk&&S.orders)renderAdmin();else wait();
+      api('session').then(s=>{adminOk=s.admin;if(location.hash!=='#admin')return;adminOk?refreshAdmin():renderLogin()}).catch(()=>{adminOk=false;renderLogin()});
+    }
+    else adminOk?renderAdmin():renderLogin();
+  }else{if(!B.length)requestAnimationFrame(()=>{initBerries();requestAnimationFrame(tick)})}
 }
 async function sha(s){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')}
 function paintFoot(){const n=S.settings.whatsapp;const el=$('#footWa');if(el)el.textContent=n;const a=$('#footWaLink');if(a)a.href='https://wa.me/'+n.replace(/\D/g,'')}
 addEventListener('hashchange',route);
-renderGrid();renderBagCount();paintFoot();
-route();
+const adminBusy=()=>!!codeEdit||[...AR.querySelectorAll('input,textarea')].some(i=>i.type!=='checkbox'&&i.value!==i.defaultValue)||!!document.activeElement?.closest?.('#adminRoot input,#adminRoot textarea,#adminRoot select');
+setInterval(()=>{if(ONLINE&&adminOk&&location.hash==='#admin'&&document.visibilityState==='visible'&&!adminBusy())refreshAdmin()},20000);
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState!=='visible'||!ONLINE)return;
+  if(location.hash==='#admin'){if(adminOk&&!adminBusy())refreshAdmin()}
+  else syncStore().then(()=>{renderGrid();paintFoot()});
+});
+renderBagCount();route();
+syncStore().then(()=>{renderGrid();paintFoot();if(location.hash==='#admin')route()});
 })();
 </script>
 
