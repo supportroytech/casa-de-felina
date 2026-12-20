@@ -1,4 +1,4 @@
-import { cleanProductPatch, fail, json, loadStore, putKV, readBody, withDb } from '../../_lib/db.js';
+import { cleanProductPatch, fail, json, loadStore, putKVStatement, readBody, touchedStatement, withDb } from '../../_lib/db.js';
 import { requireAdmin } from '../../_lib/auth.js';
 
 export const onRequestPatch = ({ request, env, params }) => withDb(env, async (db) => {
@@ -10,6 +10,9 @@ export const onRequestPatch = ({ request, env, params }) => withDb(env, async (d
   const p = products.find((x) => x.id === params.id);
   if (!p) return fail('That product does not exist.', 404);
   Object.assign(p, patch);
-  await putKV(db, 'products', products);
+  await db.batch([
+    putKVStatement(db, 'products', products),
+    await touchedStatement(db, Object.keys(patch).map((f) => `product:${p.id}:${f}`), 'admin')
+  ]);
   return json({ ok: true, product: p });
 });

@@ -146,5 +146,12 @@ export async function loadStore(db) {
   };
 }
 
+export async function touchedStatement(db, keys, by) {
+  const touched = (await getKV(db, 'touched'))?.value || {};
+  const at = Date.now();
+  for (const k of keys) touched[k] = { at, by };
+  return putKVStatement(db, 'touched', touched);
+}
+
 export const phoneKey = (phone) => String(phone || '').replace(/\D/g, '').replace(/^00/, '').replace(/^961/, '').replace(/^0+/, '');
 export const emailKey = (email) => String(email || '').trim().toLowerCase();

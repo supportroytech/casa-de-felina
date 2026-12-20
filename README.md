@@ -33,5 +33,6 @@ Until the database is connected the site keeps working the old way, with data sa
 
 ## Notes
 - The admin password starts as the original one. Change it in Admin → Settings and it changes for everyone.
-- Edits saved in a browser before the store was shared move to the shared store by themselves the first time an admin logs in on that device, as long as nothing has been saved to the shared store yet. Otherwise the old browser copy is cleared.
+- Every admin change is timestamped per field, and the latest change wins on every device.
+- Edits saved in a browser before the store was shared merge into the shared store by themselves the first time an admin logs in on that device. Fields changed on only one device are kept; a field changed differently on two devices keeps the first value and is listed on the admin home. Changes made in the shared admin are never overwritten by an old browser copy.
 - Brand colors: Raspberry Burgundy `#951E40`, Silken Gold `#E8CFA3`.

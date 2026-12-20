@@ -751,7 +751,7 @@ let S;try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){}
 const LEGACY=S&&S.products?JSON.parse(JSON.stringify(S)):null;
 if(!S||!S.products)S=seed();
 let cart=[];try{cart=JSON.parse(localStorage.getItem(CKEY))||[]}catch(e){}
-let ONLINE=false,storeReady=false,CODES=[];
+let ONLINE=false,storeReady=false,CODES=[],CONFLICTS=[];
 const save=()=>{if(ONLINE)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 async function api(path,opts={}){
   const r=await fetch('/api/'+path,{method:opts.method||'GET',headers:opts.body?{'content-type':'application/json'}:{},body:opts.body?JSON.stringify(opts.body):undefined,credentials:'same-origin',cache:'no-store'});
@@ -1110,6 +1110,7 @@ function renderAdmin(){
       ${tile('codes','Discount codes','Create codes and set their limits')}
       ${tile('settings','Settings','Delivery and store setup')}
     </div>
+    ${CONFLICTS.length?`<div class="a-card" style="margin-top:1.2rem;display:grid;gap:.5rem;border:1px solid var(--warn)"><div class="t">Phone and laptop had different saved values</div><p class="a-note">Before the store was shared, these were changed differently on two devices. The first value is the one now live everywhere. Change it in Products or Settings if the other one is right.</p>${CONFLICTS.map(c=>`<div class="a-row s"><span>${esc(c.label)}</span><span>${esc(fmtVal(c.kept))} <span style="opacity:.6">· other device: ${esc(fmtVal(c.other))}</span></span></div>`).join('')}</div>`:''}
     ${hasSample?`<p class="a-note" style="margin-top:1.2rem">Showing sample orders marked <span class="sample">Sample</span> so you can see how everything works. Remove them in Settings.</p>`:''}`;
   }
   if(aView==='orders'){
@@ -1218,24 +1219,25 @@ function codeForm(){
     <p class="err" id="codeErr" hidden style="color:var(--bad)"></p>
     <div class="ord-actions"><button class="a-btn" type="submit">Save code</button><button class="a-btn sec" type="button" data-code-cancel>Cancel</button></div></form>`;
 }
+const fmtVal=v=>typeof v==='boolean'?(v?'on':'off'):String(v).length>60?String(v).slice(0,57)+'…':String(v);
 const legacyEdited=()=>{
   const pick=d=>JSON.stringify([d.products.map(p=>[p.id,p.name,p.price,p.silk,p.stock,p.cat,p.visible]),['whatsapp','delivery','freeOver','currency','open','cities','adminPass'].map(k=>d.settings?.[k])]);
   return pick(LEGACY)!==pick(seed());
 };
-async function adoptLegacy(st){
-  const upload=!st.updatedAt&&legacyEdited();
-  if(upload)await api('import',{method:'POST',body:{products:LEGACY.products,settings:LEGACY.settings}});
+async function adoptLegacy(){
+  const upload=legacyEdited();
+  const r=upload?await api('import',{method:'POST',body:{products:LEGACY.products,settings:LEGACY.settings}}):null;
   legacyDone=true;
   try{localStorage.removeItem(KEY)}catch(e){}
-  if(upload)toast('This device\'s saved prices and settings are now shared with every device');
-  return upload;
+  if(r?.applied)toast('Changes saved on this device are now shared with every device');
+  return !!r;
 }
 async function refreshAdmin(){
   if(!ONLINE)return renderAdmin();
   try{
-    if(LEGACY&&!legacyDone&&await adoptLegacy(await api('store')))return refreshAdmin();
-    const [st,os,cs]=await Promise.all([api('store'),api('orders'),api('codes')]);
-    applyStore(st);S.orders=os.orders;CODES=cs.codes;renderGrid();paintFoot();
+    if(LEGACY&&!legacyDone)await adoptLegacy();
+    const [st,os,cs,im]=await Promise.all([api('store'),api('orders'),api('codes'),api('import')]);
+    applyStore(st);S.orders=os.orders;CODES=cs.codes;CONFLICTS=im.conflicts;renderGrid();paintFoot();
     if(location.hash==='#admin'&&adminOk)renderAdmin();
   }catch(e){
     if(e.status===401){adminOk=false;if(location.hash==='#admin')renderLogin()}
