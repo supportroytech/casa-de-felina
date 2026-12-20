@@ -9,6 +9,8 @@ export const onRequestPatch = ({ request, env, params }) => withDb(env, async (d
   const { products } = await loadStore(db);
   const p = products.find((x) => x.id === params.id);
   if (!p) return fail('That product does not exist.', 404);
+  if (p.gift) delete patch.cat;
+  if (!Object.keys(patch).length) return fail('Nothing to save.');
   Object.assign(p, patch);
   await db.batch([
     putKVStatement(db, 'products', products),

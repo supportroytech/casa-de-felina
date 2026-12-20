@@ -12,14 +12,16 @@ Website for **CASA DI FELINA**, a luxury brand of peignoirs designed for women t
 ### Store
 - Hero with draggable, tossable raspberries
 - Philosophy, story, "Why FELINA", satin & silk sections
-- Collection with Robes / Exclusive Items tabs, fabric, length and color options
-- Bag and cash-on-delivery checkout with a WhatsApp follow-up button
+- Eight robes on Short / Long tabs (burgundy, blush pink, ivory, noir), each with a photo and video gallery
+- Two materials (Satin and Natural Silk by default) whose names and lines are set in Admin → Settings
+- Made-to-measure fitting, a gift card under "Make it a gift", and a cash-on-delivery checkout that ends on WhatsApp
+- Order policy at `policy.html`
 
 ### Admin (`index.html#admin`, link in the footer)
-Orders · Products · WhatsApp · Customers · Analytics · Settings
+Orders · Products · WhatsApp · Customers · Analytics (with opened, in bag and ordered counts per robe) · Discount codes · Settings
 
 ## Run it
-The live site is https://casadifelina.com. Every push to `main` deploys it automatically through Cloudflare Pages. Opening `index.html` directly shows the store with data saved in that browser only.
+The live site is https://casadifelina.com. Every push to `main` deploys it automatically through Cloudflare Pages. The admin only works against the shared store; if it can't be reached, the admin waits and retries instead of saving anything on one device.
 
 ### Discount codes (Admin → Discount codes)
 Percentage or fixed amount off, a total limit ("first 500 orders"), a limit per customer (matched by WhatsApp number or email), optional start and last day, and an on/off switch. Customers enter the code at checkout; the server checks it and counts every use.
@@ -29,7 +31,7 @@ The live site runs on Cloudflare Pages. `functions/` holds the API, and products
 
 To connect it: Cloudflare dashboard → Workers & Pages → the site's project → Settings → Bindings → Add → D1 database, variable name `DB`, database `felina` → Save, then redeploy. Optional: add a secret `ADMIN_PASSWORD` to open the admin with that password as well.
 
-Until the database is connected the site keeps working the old way, with data saved in each browser.
+If the database can't be reached, visitors still see the built-in catalog and their order is sent on WhatsApp.
 
 ## Notes
 - The admin password starts as the original one. Change it in Admin → Settings and it changes for everyone.

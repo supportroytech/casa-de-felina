@@ -44,7 +44,13 @@ const SCHEMA = [
     email_key TEXT NOT NULL DEFAULT '',
     created_at INTEGER NOT NULL
   )`,
-  `CREATE INDEX IF NOT EXISTS shop_redemptions_code ON shop_redemptions (code)`
+  `CREATE INDEX IF NOT EXISTS shop_redemptions_code ON shop_redemptions (code)`,
+  `CREATE TABLE IF NOT EXISTS shop_events (
+    product_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    n INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (product_id, kind)
+  )`
 ];
 
 let ready = null;
@@ -113,7 +119,7 @@ export function cleanProductPatch(patch) {
   if ('price' in patch) out.price = amount(patch.price);
   if ('silk' in patch) out.silk = amount(patch.silk);
   if ('stock' in patch) out.stock = Math.max(0, Math.floor(Number(patch.stock) || 0));
-  if ('cat' in patch && ['robes', 'exclusive'].includes(patch.cat)) out.cat = patch.cat;
+  if ('cat' in patch && ROBE_CATS.includes(patch.cat)) out.cat = patch.cat;
   if ('visible' in patch) out.visible = !!patch.visible;
   if (out.name === '') delete out.name;
   return out;
@@ -128,15 +134,28 @@ export function cleanSettingsPatch(patch) {
   if ('currency' in patch) out.currency = text(patch.currency, 4) || DEFAULT_SETTINGS.currency;
   if ('open' in patch) out.open = !!patch.open;
   if ('cities' in patch) out.cities = text(patch.cities, 400) || DEFAULT_SETTINGS.cities;
+  for (const k of ['satinName', 'silkName']) if (k in patch) out[k] = text(patch[k], 40) || DEFAULT_SETTINGS[k];
+  for (const k of ['satinNote', 'silkNote']) if (k in patch) out[k] = text(patch[k], 240) || DEFAULT_SETTINGS[k];
   if (out.whatsapp === '') delete out.whatsapp;
   return out;
 }
 
+const ROBE_CATS = ['short', 'long'];
+const EDITABLE = ['name', 'tag', 'desc', 'price', 'silk', 'stock', 'cat', 'visible'];
+
 export async function loadStore(db) {
   const [p, s] = await Promise.all([getKV(db, 'products'), getKV(db, 'settings')]);
-  const products = Array.isArray(p?.value) && p.value.length ? p.value : structuredClone(DEFAULT_PRODUCTS);
-  const gift = products.find((x) => x.id === 'gift');
-  if (gift) gift.desc = GIFT_DESC;
+  const stored = Array.isArray(p?.value) ? p.value : [];
+  const products = DEFAULT_PRODUCTS.map((d) => {
+    const out = structuredClone(d);
+    const saved = stored.find((x) => x?.id === d.id);
+    if (saved) for (const f of EDITABLE) if (f in saved) out[f] = saved[f];
+    if (out.gift) {
+      out.cat = 'gift';
+      out.desc = GIFT_DESC;
+    } else if (!ROBE_CATS.includes(out.cat)) out.cat = d.cat;
+    return out;
+  });
   const settings = { ...DEFAULT_SETTINGS, ...(s?.value || {}) };
   return {
     products,
@@ -151,6 +170,12 @@ export async function touchedStatement(db, keys, by) {
   const at = Date.now();
   for (const k of keys) touched[k] = { at, by };
   return putKVStatement(db, 'touched', touched);
+}
+
+export function eventStatement(db, productId, kind, n) {
+  return db.prepare(
+    'INSERT INTO shop_events (product_id, kind, n) VALUES (?, ?, ?) ON CONFLICT(product_id, kind) DO UPDATE SET n = n + excluded.n'
+  ).bind(productId, kind, n);
 }
 
 export const phoneKey = (phone) => String(phone || '').replace(/\D/g, '').replace(/^00/, '').replace(/^961/, '').replace(/^0+/, '');

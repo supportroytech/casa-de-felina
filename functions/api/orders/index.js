@@ -1,4 +1,4 @@
-import { emailKey, fail, json, loadStore, phoneKey, putKVStatement, readBody, withDb } from '../../_lib/db.js';
+import { emailKey, eventStatement, fail, json, loadStore, phoneKey, putKVStatement, readBody, withDb } from '../../_lib/db.js';
 import { requireAdmin } from '../../_lib/auth.js';
 import { checkCode, deliveryFor, priceItems } from '../../_lib/shop.js';
 
@@ -45,7 +45,7 @@ export const onRequestPost = ({ request, env }) => withDb(env, async (db) => {
   if (!customer.name || !EMAIL.test(customer.email) || customer.phone.replace(/\D/g, '').length < 7 || !customer.address || !customer.building) {
     return fail('Please add your name, a real email, a WhatsApp number, your street, and a building, floor, or landmark.');
   }
-  if (!customer.agreed) return fail('Please read and agree to the order agreement before the order can be finished.');
+  if (!customer.agreed) return fail('Please read and agree to the order policy before the order can be placed.');
 
   const { products, settings } = await loadStore(db);
   if (!settings.open) return fail('The store is closed for now.', 409);
@@ -83,7 +83,8 @@ export const onRequestPost = ({ request, env }) => withDb(env, async (db) => {
     ),
     db.prepare(`UPDATE shop_orders SET id = 'F' || (1040 + n) WHERE n = last_insert_rowid()`),
     db.prepare('SELECT * FROM shop_orders WHERE n = last_insert_rowid()'),
-    putKVStatement(db, 'products', products)
+    putKVStatement(db, 'products', products),
+    ...Object.entries(priced.need).filter(([id]) => id !== 'gift').map(([id, qty]) => eventStatement(db, id, 'checkout', qty))
   ];
   if (codeRow) {
     stmts.push(db.prepare(

@@ -104,6 +104,7 @@ export function priceItems(products, items) {
       const shoulders = fit === 'self' ? num(it.shoulders, 34, 50) : '';
       price = round2(p.price + (fabric === 'Silk' ? p.silk : 0) + (fit === 'self' ? lengthExtra(length) : 0));
       line = { pid: p.id, name: p.name, fit, gift: !!it.gift, fabric, length, width, shoulders, qty, price };
+      if (p.lengthStyle) line.lengthStyle = p.lengthStyle;
       if (p.color) line.color = p.color;
     }
     need[p.id] = (need[p.id] || 0) + qty;

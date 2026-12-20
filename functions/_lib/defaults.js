@@ -5,12 +5,15 @@ export const GIFT_AMOUNTS = [50, 100, 150, 250];
 export const GIFT_DESC = 'A gift card in a burgundy envelope sealed with gold. She chooses her robe and her perfect fit. Fifty percent of a gift card is non-refundable.';
 
 export const DEFAULT_PRODUCTS = [
-  { id: 'red', name: 'The Red Robe', cat: 'robes', tag: 'Burgundy elegance', desc: 'Our signature satin robe in Raspberry Burgundy, with flared sleeves and a full feather hem that moves with you.', price: 95, silk: 70, stock: 12, img: 'red', color: 'Burgundy', visible: true },
-  { id: 'pink', name: 'The Pink Rose', cat: 'robes', tag: 'Delicate rose', desc: 'Soft rose satin finished with blush feathers at the cuffs and hem. Romantic, light, and very you.', price: 95, silk: 70, stock: 9, img: 'pink', color: 'Rose', visible: true },
-  { id: 'noir', name: 'The Noir', cat: 'robes', tag: 'Midnight drama', desc: 'Black satin with bell sleeves and a cloud of feathers. For evenings when you are your own occasion.', price: 105, silk: 70, stock: 4, img: 'black1', color: 'Noir', visible: true },
-  { id: 'diva', name: 'The Diva', cat: 'exclusive', tag: 'Floor-length statement', desc: 'A floor-length peignoir in burgundy with feather-trimmed sleeves and train. Made to order in limited numbers.', price: 180, silk: 90, stock: 3, img: 'woman', color: 'Burgundy', visible: true },
-  { id: 'nuit', name: 'Nuit Longue', cat: 'exclusive', tag: 'Long & ruffled', desc: 'Long black robe with a tiered ruffle hem and feather trim running from collar to floor.', price: 165, silk: 90, stock: 5, img: 'black2', color: 'Noir', visible: true },
-  { id: 'gift', name: 'The Felina Gift Card', cat: 'exclusive', tag: 'For her, or for you', desc: GIFT_DESC, price: 100, silk: 0, stock: 50, img: 'gift', gift: true, visible: true }
+  { id: 'burgundy-short', name: 'Burgundy Short', cat: 'short', tag: 'Burgundy · Short', desc: 'A short burgundy satin robe with dramatic feather-trimmed sleeves and hem.', price: 95, silk: 70, stock: 12, img: 'burgundyShortStudio', media: ['burgundyShortStudio', 'burgundyShortDetail', 'burgundyShortVideo'], color: 'Burgundy', lengthStyle: 'Short', baseLength: 90, visible: true },
+  { id: 'blush-short', name: 'Blush Short', cat: 'short', tag: 'Blush pink · Short', desc: 'A romantic short blush-pink robe finished with soft feather cuffs and hem.', price: 95, silk: 70, stock: 9, img: 'blushShortStudio', media: ['blushShortStudio', 'blushShortDetail', 'blushShortSleeve', 'blushShortVideo'], color: 'Blush Pink', lengthStyle: 'Short', baseLength: 90, visible: true },
+  { id: 'ivory-short', name: 'Ivory Short', cat: 'short', tag: 'Ivory · Short', desc: 'A luminous ivory short robe with a flowing silhouette and cloud-soft feather trim.', price: 95, silk: 70, stock: 8, img: 'ivoryCollection', media: ['ivoryCollection', 'ivoryLongEditorial', 'ivoryShortVideo'], color: 'Ivory', lengthStyle: 'Short', baseLength: 90, visible: true },
+  { id: 'noir-short', name: 'Noir Short', cat: 'short', tag: 'Noir · Short', desc: 'A short black satin robe with sculptural sleeves and rich feather detailing.', price: 105, silk: 70, stock: 7, img: 'noirShortStudio', media: ['noirShortStudio', 'noirShortDetail'], color: 'Noir', lengthStyle: 'Short', baseLength: 90, visible: true },
+  { id: 'burgundy-long', name: 'Burgundy Long', cat: 'long', tag: 'Burgundy · Long', desc: 'A floor-length burgundy robe with a tiered silhouette and sweeping feather trim.', price: 165, silk: 90, stock: 5, img: 'burgundyLongEditorial', media: ['burgundyLongEditorial', 'burgundyShortStudio'], color: 'Burgundy', lengthStyle: 'Long', baseLength: 135, visible: true },
+  { id: 'blush-long', name: 'Blush Long', cat: 'long', tag: 'Blush pink · Long', desc: 'A floor-length blush-pink robe with elegant bell sleeves and feather-edged movement.', price: 165, silk: 90, stock: 5, img: 'blushLongStudio', media: ['blushLongStudio', 'blushLongEditorial', 'blushLongDetail'], color: 'Blush Pink', lengthStyle: 'Long', baseLength: 135, visible: true },
+  { id: 'ivory-long', name: 'Ivory Long', cat: 'long', tag: 'Ivory · Long', desc: 'A graceful floor-length ivory robe with softly gathered tiers and feather trim.', price: 165, silk: 90, stock: 4, img: 'ivoryLongEditorial', media: ['ivoryLongEditorial', 'ivoryCollection'], color: 'Ivory', lengthStyle: 'Long', baseLength: 135, visible: true },
+  { id: 'noir-long', name: 'Noir Long', cat: 'long', tag: 'Noir · Long', desc: 'A dramatic floor-length black robe with tiered satin and sweeping feather accents.', price: 175, silk: 90, stock: 4, img: 'noirLongEditorial', media: ['noirLongEditorial', 'noirShortDetail'], color: 'Noir', lengthStyle: 'Long', baseLength: 135, visible: true },
+  { id: 'gift', name: 'The Felina Gift Card', cat: 'gift', tag: 'For her, or for you', desc: GIFT_DESC, price: 100, silk: 0, stock: 50, img: 'gift', media: [], gift: true, visible: true }
 ];
 
 export const DEFAULT_SETTINGS = {
@@ -20,7 +23,11 @@ export const DEFAULT_SETTINGS = {
   freeOver: 150,
   currency: '$',
   open: true,
-  cities: 'Beirut, Mount Lebanon, North, South, Bekaa'
+  cities: 'Beirut, Mount Lebanon, North, South, Bekaa',
+  satinName: 'Satin',
+  satinNote: 'Elegant designs with a soft, liquid sheen, and a more accessible way into FELINA.',
+  silkName: 'Natural Silk',
+  silkNote: 'Crafted from natural silk for the woman who wants the real thing, every morning.'
 };
 
 export const lengthExtra = (cm) => (cm < 100 ? 0 : cm < 125 ? 15 : 30);

@@ -79,7 +79,7 @@
           "name": "Can a FELINA gift card be refunded?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Fifty percent of a gift card is non-refundable. The rest follows the order agreement."
+            "text": "Fifty percent of a gift card is non-refundable. The rest follows the order policy."
           }
         },
         {
@@ -87,7 +87,7 @@
           "name": "How do I place a Casa di Felina order?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "You check out on the site with your name, email, WhatsApp number and delivery details, agree to the order agreement, and send the order to Casa di Felina on WhatsApp. Payment is cash on delivery in Lebanon."
+            "text": "You check out on the site with your name, email, WhatsApp number and delivery details, agree to the order policy, and send the order to Casa di Felina on WhatsApp. Payment is cash on delivery in Lebanon."
           }
         }
       ]
@@ -148,7 +148,7 @@ nav.menu .close{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));
 
 /* hero */
 .hero{position:relative;overflow:hidden;background:var(--blush);min-height:600px;isolation:isolate;touch-action:pan-y}
-.hero::before{content:"";position:absolute;inset:0;background:url(assets/pattern.jpg) center/300px;opacity:.22;z-index:-2}
+.hero::before{content:"";position:absolute;inset:0;background:url(assets/pattern.webp) center/300px;opacity:.22;z-index:-2}
 .hero::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 70% at 25% 55%,color-mix(in srgb,var(--blush) 85%,transparent),transparent 75%);z-index:1;pointer-events:none}
 .berries{position:absolute;inset:0;z-index:0}
 .berry{position:absolute;left:0;top:0;will-change:transform;backface-visibility:hidden;cursor:grab;user-select:none;-webkit-user-drag:none;touch-action:none}
@@ -202,6 +202,7 @@ nav.menu .close{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));
 .card .tagline{font-size:.82rem;color:var(--muted);margin-top:.4rem}
 .card h3{font-size:1.45rem}
 .card .price{color:var(--rasp);font-weight:500;font-variant-numeric:tabular-nums}
+.material{margin:.15rem 0 .2rem;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--rasp)}
 .giftph{display:grid;place-items:center;height:100%;background:var(--rasp);color:var(--gold);text-align:center;padding:1rem}
 .giftph .gc{border:1px solid var(--gold);padding:1.4rem 1rem;width:85%;display:grid;gap:.4rem;justify-items:center}
 .giftph img{width:70%}
@@ -297,6 +298,8 @@ footer a{color:var(--gold-soft);text-decoration:none}
 footer a:hover{color:#fff}
 .foot-base{display:flex;justify-content:space-between;gap:1rem;align-items:center;flex-wrap:wrap;border-top:1px solid rgba(232,207,163,.28);padding-top:1.15rem;padding-bottom:2rem;font-size:.75rem;letter-spacing:.08em}
 .foot-base a{letter-spacing:.16em;text-transform:uppercase;font-size:.68rem}
+.foot-base .credit{font-family:var(--f-display);font-style:italic;font-size:.95rem;letter-spacing:0}
+.foot-base .credit a{font-family:var(--f-display);font-size:inherit;letter-spacing:0;text-transform:none;border-bottom:1px solid rgba(232,207,163,.55)}
 @media (max-width:700px){
   .foot-grid{grid-template-columns:1fr;justify-items:center;text-align:center;gap:2.2rem}
   .foot-brand,footer nav{justify-items:center}
@@ -310,6 +313,9 @@ footer a:hover{color:#fff}
 .faq summary{cursor:pointer;font-family:var(--f-display);font-size:1.25rem;list-style:none}
 .faq summary::-webkit-details-marker{display:none}
 .faq details p{font-weight:300;padding-top:.55rem;max-width:62ch}
+.policy-box{border:1px solid var(--line);background:#fff;padding:1rem .95rem .9rem;display:grid;gap:.65rem}
+.policy-box .eyebrow{color:var(--rasp);font-size:.68rem}
+.policy-box p{font-size:.88rem;font-weight:300;line-height:1.5}
 .agree{display:grid;grid-template-columns:1.15rem minmax(0,1fr);gap:.7rem;align-items:start;font-size:.88rem;font-weight:300;line-height:1.5}
 .agree input{width:1.05rem;height:1.05rem;margin-top:.2rem;accent-color:var(--rasp)}
 .agree a{color:var(--rasp)}
@@ -329,6 +335,15 @@ footer a:hover{color:#fff}
 .pd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:1.6rem}
 @media (max-width:640px){.pd{grid-template-columns:1fr}.pd .ph{max-height:46vh}}
 .pd .ph img{width:100%;height:100%;object-fit:cover;aspect-ratio:3/4}
+.product-media{display:grid;gap:.65rem;align-content:start;min-width:0}
+.product-media .ph{aspect-ratio:3/4;background:var(--blush);overflow:hidden}
+.product-media .ph img,.product-media .ph video{display:block;width:100%;height:100%;object-fit:cover}
+@media (max-width:640px){.product-media .ph{aspect-ratio:auto;height:min(46vh,133vw)}}
+.media-thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+.media-thumb{position:relative;aspect-ratio:3/4;padding:0;border:1px solid transparent;background:var(--blush);overflow:hidden;cursor:pointer}
+.media-thumb[aria-pressed="true"]{border-color:var(--rasp);outline:1px solid var(--rasp)}
+.media-thumb img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.media-thumb .play{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(43,18,25,.76);color:white;font-size:.7rem}
 .pd .info{display:grid;gap:1rem;align-content:start;min-width:0}
 .pd h3{font-size:2.2rem}
 @media (max-width:640px){
@@ -504,9 +519,9 @@ details.ord summary::-webkit-details-marker{display:none}
     <a href="#collection" data-close>The Collection</a>
     <a href="#philosophy" data-close>Philosophy</a>
     <a href="#story" data-close>Our Story</a>
-    <a href="#fabrics" data-close>Satin &amp; Silk</a>
+    <a href="#fabrics" data-close id="navMaterials">Satin &amp; Natural Silk</a>
     <a href="#contact" data-close>Contact</a>
-    <a class="menu-quiet" href="policy.html">Order agreement</a>
+    <a class="menu-quiet" href="policy.html">Order policy</a>
   </nav>
 
   <main id="top">
@@ -536,10 +551,11 @@ details.ord summary::-webkit-details-marker{display:none}
         <p class="eyebrow">Curated for you</p>
         <h2>The Felina Collection</h2>
         <p class="sub">Where softness meets confidence.</p>
+        <p class="sub" id="collectionMaterial">Offered in Satin and Natural Silk.</p>
       </div>
       <div class="tabs" role="tablist">
-        <button class="tab" role="tab" id="tab-robes" aria-selected="true" data-cat="robes">Robes</button>
-        <button class="tab" role="tab" id="tab-exclusive" aria-selected="false" data-cat="exclusive">Exclusive Items</button>
+        <button class="tab" role="tab" id="tab-short" aria-selected="true" data-cat="short">Short robes</button>
+        <button class="tab" role="tab" id="tab-long" aria-selected="false" data-cat="long">Long robes</button>
       </div>
       <div class="grid" id="grid"></div>
     </div></section>
@@ -638,13 +654,13 @@ details.ord summary::-webkit-details-marker{display:none}
       <div class="sec-head reveal"><p class="eyebrow">Not like any typical robe</p><h2>Why FELINA</h2></div>
       <div class="pillrow reveal">
         <div class="pill">Confidence<small>Made to be worn for you</small></div>
-        <div class="pill">Quality<small>Carefully selected fabric</small></div>
+        <div class="pill">Quality<small id="materialPill">Satin and Natural Silk</small></div>
         <div class="pill">Elegance<small>A very feminine design</small></div>
         <div class="pill">Experience<small>Service that feels personal</small></div>
       </div>
       <div class="fabrics">
-        <div class="fab satin reveal"><p class="eyebrow">Variant one</p><h3>Satin</h3><p>Elegant designs with a soft, liquid sheen, and a more accessible way into FELINA.</p></div>
-        <div class="fab silk reveal"><p class="eyebrow">Variant two</p><h3>Natural Silk</h3><p>Crafted from natural silk for the woman who wants the real thing, every morning.</p></div>
+        <div class="fab satin reveal"><p class="eyebrow">Variant one</p><h3 id="matSatinName">Satin</h3><p id="matSatinNote">Elegant designs with a soft, liquid sheen, and a more accessible way into FELINA.</p></div>
+        <div class="fab silk reveal"><p class="eyebrow">Variant two</p><h3 id="matSilkName">Natural Silk</h3><p id="matSilkNote">Crafted from natural silk for the woman who wants the real thing, every morning.</p></div>
       </div>
       <p class="reveal" style="text-align:center;color:var(--muted)">Every piece is tailored to your chosen length, width and shoulders.</p>
     </div></section>
@@ -664,11 +680,11 @@ details.ord summary::-webkit-details-marker{display:none}
       </details>
       <details>
         <summary>Can a FELINA gift card be refunded?</summary>
-        <p>Fifty percent of a gift card is non-refundable. The rest follows the order agreement.</p>
+        <p>Fifty percent of a gift card is non-refundable. The rest follows the order policy.</p>
       </details>
       <details>
         <summary>How do I place a Casa di Felina order?</summary>
-        <p>You check out on the site with your name, email, WhatsApp number and delivery details, agree to the order agreement, and send the order to Casa di Felina on WhatsApp. Payment is cash on delivery in Lebanon.</p>
+        <p>You check out on the site with your name, email, WhatsApp number and delivery details, agree to the order policy, and send the order to Casa di Felina on WhatsApp. Payment is cash on delivery in Lebanon.</p>
       </details>
     </div>
   </section>
@@ -684,17 +700,19 @@ details.ord summary::-webkit-details-marker{display:none}
         <a href="#collection">The collection</a>
         <a href="#story">Our story</a>
         <a href="#philosophy">Philosophy</a>
-        <a href="#fabrics">Satin &amp; silk</a>
+        <a href="#fabrics" id="footMaterials">Satin &amp; Natural Silk</a>
         <a href="#questions">Questions</a>
       </nav>
       <nav aria-label="Before you order">
         <p class="eyebrow">Care</p>
-        <a href="policy.html">Order agreement</a>
+        <a href="policy.html">Order policy</a>
         <a href="https://wa.me/96171159296" id="footWaLink">WhatsApp <span id="footWa">+961 71 159 296</span></a>
+        <a href="https://www.instagram.com/casadifelina/" target="_blank" rel="noopener noreferrer">Instagram</a>
       </nav>
     </div>
     <div class="wrap foot-base">
       <p>© <span id="yr"></span> Casa di Felina</p>
+      <p class="credit">Designed by <a href="https://roytech.solutions/" target="_blank" rel="noopener noreferrer">Roytech</a></p>
       <a href="#admin">Store admin</a>
     </div>
   </footer>
@@ -711,8 +729,15 @@ details.ord summary::-webkit-details-marker{display:none}
 
 <script>
 (()=>{
-const IMG={red:"assets/red.jpg",pink:"assets/pink.jpg",black1:"assets/black1.jpg",black2:"assets/black2.jpg",woman:"assets/woman.jpg",rasp1:"assets/rasp1.webp",rasp2:"assets/rasp2.webp",rasp1s:"assets/rasp1s.webp",rasp2s:"assets/rasp2s.webp",logo:"assets/logo.webp",logoGold:"assets/logo_gold.webp"};
-const KEY='felina.store.v1', CKEY='felina.cart.v1';
+const IMG={
+  burgundyShortStudio:"assets/burgundy-short-studio.webp",burgundyShortDetail:"assets/burgundy-short-detail.webp",burgundyLongEditorial:"assets/burgundy-long-editorial.webp",
+  blushShortStudio:"assets/blush-short-studio.webp",blushShortDetail:"assets/blush-short-detail.webp",blushShortSleeve:"assets/blush-short-sleeve.webp",blushLongStudio:"assets/blush-long-studio.webp",blushLongEditorial:"assets/blush-long-editorial.webp",blushLongDetail:"assets/blush-long-detail.webp",
+  ivoryCollection:"assets/ivory-collection.webp",ivoryLongEditorial:"assets/ivory-long-editorial.webp",
+  noirShortStudio:"assets/noir-short-studio.webp",noirShortDetail:"assets/noir-short-detail.webp",noirLongEditorial:"assets/noir-long-editorial.webp",
+  rasp1:"assets/rasp1.webp",rasp2:"assets/rasp2.webp",rasp1s:"assets/rasp1s.webp",rasp2s:"assets/rasp2s.webp",logo:"assets/logo.webp",logoGold:"assets/logo_gold.webp"
+};
+const VIDEO={burgundyShortVideo:"assets/burgundy-short-video.webm",blushShortVideo:"assets/blush-short-video.webm",ivoryShortVideo:"assets/ivory-short-video.webm"};
+const KEY='felina.store.v1', CKEY='felina.cart.v2';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -724,57 +749,44 @@ const MEASURES=[
   {key:'shoulders',label:'Shoulders',help:'Across the back, from shoulder seam to shoulder seam',min:34,max:50,start:40}
 ];
 const lengthExtra=cm=>cm<100?0:cm<125?15:30;
-const itemDetails=i=>[i.gift?'Gift':null,i.fabric,i.fit==='expert'?'Fit to confirm with FELINA':null,i.length?`Length ${i.length}${typeof i.length==='number'?' cm':''}`:'',i.width?`Width ${i.width} cm`:'',i.shoulders?`Shoulders ${i.shoulders} cm`:'',i.color].filter(Boolean).map(esc).join(' · ');
+const itemDetails=i=>[i.gift?'Gift':null,i.fabric?materialName(i.fabric):'',i.lengthStyle,i.fit==='expert'?'Fit to confirm with FELINA':null,i.length?`Length ${i.length}${typeof i.length==='number'?' cm':''}`:'',i.width?`Width ${i.width} cm`:'',i.shoulders?`Shoulders ${i.shoulders} cm`:'',i.color].filter(Boolean).map(esc).join(' · ');
 function seed(){
   const products=[
-    {id:'red',name:'The Red Robe',cat:'robes',tag:'Burgundy elegance',desc:'Our signature satin robe in Raspberry Burgundy, with flared sleeves and a full feather hem that moves with you.',price:95,silk:70,stock:12,img:'red',color:'Burgundy',visible:true},
-    {id:'pink',name:'The Pink Rose',cat:'robes',tag:'Delicate rose',desc:'Soft rose satin finished with blush feathers at the cuffs and hem. Romantic, light, and very you.',price:95,silk:70,stock:9,img:'pink',color:'Rose',visible:true},
-    {id:'noir',name:'The Noir',cat:'robes',tag:'Midnight drama',desc:'Black satin with bell sleeves and a cloud of feathers. For evenings when you are your own occasion.',price:105,silk:70,stock:4,img:'black1',color:'Noir',visible:true},
-    {id:'diva',name:'The Diva',cat:'exclusive',tag:'Floor-length statement',desc:'A floor-length peignoir in burgundy with feather-trimmed sleeves and train. Made to order in limited numbers.',price:180,silk:90,stock:3,img:'woman',color:'Burgundy',visible:true},
-    {id:'nuit',name:'Nuit Longue',cat:'exclusive',tag:'Long & ruffled',desc:'Long black robe with a tiered ruffle hem and feather trim running from collar to floor.',price:165,silk:90,stock:5,img:'black2',color:'Noir',visible:true},
-    {id:'gift',name:'The Felina Gift Card',cat:'exclusive',tag:'For her, or for you',desc:'A gift card in a burgundy envelope sealed with gold. She chooses her robe and her perfect fit. Fifty percent of a gift card is non-refundable.',price:100,silk:0,stock:50,img:'gift',gift:true,visible:true},
+    {id:'burgundy-short',name:'Burgundy Short',cat:'short',tag:'Burgundy · Short',desc:'A short burgundy satin robe with dramatic feather-trimmed sleeves and hem.',price:95,silk:70,stock:12,img:'burgundyShortStudio',media:['burgundyShortStudio','burgundyShortDetail','burgundyShortVideo'],color:'Burgundy',lengthStyle:'Short',baseLength:90,visible:true},
+    {id:'blush-short',name:'Blush Short',cat:'short',tag:'Blush pink · Short',desc:'A romantic short blush-pink robe finished with soft feather cuffs and hem.',price:95,silk:70,stock:9,img:'blushShortStudio',media:['blushShortStudio','blushShortDetail','blushShortSleeve','blushShortVideo'],color:'Blush Pink',lengthStyle:'Short',baseLength:90,visible:true},
+    {id:'ivory-short',name:'Ivory Short',cat:'short',tag:'Ivory · Short',desc:'A luminous ivory short robe with a flowing silhouette and cloud-soft feather trim.',price:95,silk:70,stock:8,img:'ivoryCollection',media:['ivoryCollection','ivoryLongEditorial','ivoryShortVideo'],color:'Ivory',lengthStyle:'Short',baseLength:90,visible:true},
+    {id:'noir-short',name:'Noir Short',cat:'short',tag:'Noir · Short',desc:'A short black satin robe with sculptural sleeves and rich feather detailing.',price:105,silk:70,stock:7,img:'noirShortStudio',media:['noirShortStudio','noirShortDetail'],color:'Noir',lengthStyle:'Short',baseLength:90,visible:true},
+    {id:'burgundy-long',name:'Burgundy Long',cat:'long',tag:'Burgundy · Long',desc:'A floor-length burgundy robe with a tiered silhouette and sweeping feather trim.',price:165,silk:90,stock:5,img:'burgundyLongEditorial',media:['burgundyLongEditorial','burgundyShortStudio'],color:'Burgundy',lengthStyle:'Long',baseLength:135,visible:true},
+    {id:'blush-long',name:'Blush Long',cat:'long',tag:'Blush pink · Long',desc:'A floor-length blush-pink robe with elegant bell sleeves and feather-edged movement.',price:165,silk:90,stock:5,img:'blushLongStudio',media:['blushLongStudio','blushLongEditorial','blushLongDetail'],color:'Blush Pink',lengthStyle:'Long',baseLength:135,visible:true},
+    {id:'ivory-long',name:'Ivory Long',cat:'long',tag:'Ivory · Long',desc:'A graceful floor-length ivory robe with softly gathered tiers and feather trim.',price:165,silk:90,stock:4,img:'ivoryLongEditorial',media:['ivoryLongEditorial','ivoryCollection'],color:'Ivory',lengthStyle:'Long',baseLength:135,visible:true},
+    {id:'noir-long',name:'Noir Long',cat:'long',tag:'Noir · Long',desc:'A dramatic floor-length black robe with tiered satin and sweeping feather accents.',price:175,silk:90,stock:4,img:'noirLongEditorial',media:['noirLongEditorial','noirShortDetail'],color:'Noir',lengthStyle:'Long',baseLength:135,visible:true},
+    {id:'gift',name:'The Felina Gift Card',cat:'gift',tag:'For her, or for you',desc:'A gift card in a burgundy envelope sealed with gold. She chooses her robe and her perfect fit. Fifty percent of a gift card is non-refundable.',price:100,silk:0,stock:50,img:'gift',media:[],gift:true,visible:true},
   ];
-  const now=Date.now(), D=864e5;
-  const names=[['Maya K.','+961 71 234 567','Beirut'],['Lara H.','+961 03 456 789','Jounieh'],['Nour S.','+961 76 112 908','Byblos'],['Rita A.','+961 70 998 120','Beirut'],['Yasmine F.','+961 81 333 404','Zahle'],['Maya K.','+961 71 234 567','Beirut'],['Celine M.','+961 79 650 221','Batroun'],['Lara H.','+961 03 456 789','Jounieh']];
-  const pick=[['red','Satin',105,60,40,1],['pink','Silk',90,55,38,1],['diva','Silk',145,64,43,1],['noir','Satin',90,58,39,2],['red','Satin',135,62,42,1],['gift','',null,null,null,1],['nuit','Satin',135,66,44,1],['pink','Satin',110,57,39,1]];
-  const sts=['delivered','delivered','shipped','delivered','confirmed','delivered','new','new'];
-  const days=[13,11,9,8,5,4,1,0];
-  const orders=names.map((n,i)=>{
-    const p=products.find(x=>x.id===pick[i][0]);const [,fab,len,width,shoulders,q]=pick[i];
-    const unit=p.price+(fab==='Silk'?p.silk:0)+(len?lengthExtra(len):0);
-    const sub=unit*q;
-    return {id:'F'+(1041+i),date:now-days[i]*D-i*36e5,customer:{name:n[0],phone:n[1],city:n[2],address:'Sample address'},items:[{pid:p.id,name:p.name,fabric:fab,length:len,width,shoulders,qty:q,price:unit}],subtotal:sub,delivery:sub>=150?0:5,total:sub+(sub>=150?0:5),status:sts[i],sample:true,note:''};
-  });
-  return {products,orders,settings:{store:'FELINA',whatsapp:'+961 71 159 296',delivery:5,freeOver:150,currency:'$',open:true,cities:'Beirut, Mount Lebanon, North, South, Bekaa',adminPass:'dd7b45c4aaa0a92a68968ac4ea806d9547d1524b1e01f77122ea77f03881f8a6'},chats:{}};
+  return {products,orders:[],settings:{store:'FELINA',whatsapp:'+961 71 159 296',delivery:5,freeOver:150,currency:'$',open:true,cities:'Beirut, Mount Lebanon, North, South, Bekaa',satinName:'Satin',satinNote:'Elegant designs with a soft, liquid sheen, and a more accessible way into FELINA.',silkName:'Natural Silk',silkNote:'Crafted from natural silk for the woman who wants the real thing, every morning.'}};
 }
-let S;try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){}
-const LEGACY=S&&S.products?JSON.parse(JSON.stringify(S)):null;
-if(!S||!S.products)S=seed();
+let LEGACY=null;try{const old=JSON.parse(localStorage.getItem(KEY));if(old&&Array.isArray(old.products))LEGACY=old}catch(e){}
+let S=seed();
 let cart=[];try{cart=JSON.parse(localStorage.getItem(CKEY))||[]}catch(e){}
-let ONLINE=false,storeReady=false,CODES=[],CONFLICTS=[];
-const save=()=>{if(ONLINE)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let ONLINE=false,storeReady=false,CODES=[],CONFLICTS=[],STATS=[];
 async function api(path,opts={}){
   const r=await fetch('/api/'+path,{method:opts.method||'GET',headers:opts.body?{'content-type':'application/json'}:{},body:opts.body?JSON.stringify(opts.body):undefined,credentials:'same-origin',cache:'no-store'});
   let data={};try{data=await r.json()}catch(e){}
   if(!r.ok){const err=new Error(data.error||'Something went wrong. Please try again.');err.status=r.status;err.data=data;throw err}
   return data;
 }
-function applyStore(d){S.products=d.products;S.settings={...S.settings,...d.settings};repriceCart()}
+function applyStore(d){S.products=d.products;S.settings={...S.settings,...d.settings};repriceCart();paintMaterials()}
 async function syncStore(){
-  try{
-    const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),6000);
-    const r=await fetch('/api/store',{cache:'no-store',signal:ctl.signal});clearTimeout(t);
-    const d=r.ok?await r.json():null;
-    if(!d||!Array.isArray(d.products))throw new Error('offline');
-    if(!ONLINE){S.orders=[];adminOk=false}
-    ONLINE=true;applyStore(d);
-  }catch(e){}
+  for(let attempt=0;attempt<2&&!ONLINE;attempt++){
+    try{
+      const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),10000);
+      const r=await fetch('/api/store',{cache:'no-store',signal:ctl.signal});clearTimeout(t);
+      const d=r.ok?await r.json():null;
+      if(d&&Array.isArray(d.products)){ONLINE=true;applyStore(d)}
+    }catch(e){}
+  }
+  if(ONLINE&&storeReady)try{applyStore(await api('store'))}catch(e){}
   storeReady=true;
 }
-const GIFT_DESC='A gift card in a burgundy envelope sealed with gold. She chooses her robe and her perfect fit. Fifty percent of a gift card is non-refundable.';
-const giftCopy=S.products.find(p=>p.id==='gift');
-if(giftCopy&&giftCopy.desc!==GIFT_DESC){giftCopy.desc=GIFT_DESC;save()}
-if(!S.settings.adminPass){S.settings.adminPass='dd7b45c4aaa0a92a68968ac4ea806d9547d1524b1e01f77122ea77f03881f8a6';save()}
 const saveCart=()=>{try{localStorage.setItem(CKEY,JSON.stringify(cart))}catch(e){};renderBagCount()};
 function repriceCart(){
   cart=cart.filter(c=>S.products.some(p=>p.id===c.pid));
@@ -784,6 +796,17 @@ function repriceCart(){
 const money=n=>S.settings.currency+(Math.round(n*100)/100).toLocaleString('en-US');
 const prod=id=>S.products.find(p=>p.id===id);
 const imgFor=p=>IMG[p.img]||IMG.rasp1;
+const mediaFor=p=>(p.media?.length?p.media:[p.img]).map(key=>VIDEO[key]?{key,type:'video',src:VIDEO[key]}:{key,type:'image',src:IMG[key]||IMG.rasp1});
+const matSatin=()=>S.settings.satinName||'Satin',matSilk=()=>S.settings.silkName||'Natural Silk';
+const materialName=k=>k==='Silk'?matSilk():k==='Satin'?matSatin():k;
+function paintMaterials(){
+  const set=(id,t)=>{const el=document.getElementById(id);if(el)el.textContent=t};
+  set('matSatinName',matSatin());set('matSilkName',matSilk());
+  set('matSatinNote',S.settings.satinNote||'');set('matSilkNote',S.settings.silkNote||'');
+  set('navMaterials',`${matSatin()} & ${matSilk()}`);set('footMaterials',`${matSatin()} & ${matSilk()}`);
+  set('collectionMaterial',`Offered in ${matSatin()} and ${matSilk()}.`);set('materialPill',`${matSatin()} and ${matSilk()}`);
+}
+function track(productId,kind,n=1){if(ONLINE&&productId&&productId!=='gift')fetch('/api/events',{method:'POST',headers:{'content-type':'application/json'},keepalive:true,body:JSON.stringify({productId,kind,n})}).catch(()=>{})}
 
 /* ---------- toast ---------- */
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
@@ -810,20 +833,21 @@ const closeMenu=()=>{menu.classList.remove('open');menu.setAttribute('aria-hidde
 $('#menuClose').onclick=closeMenu;$$('[data-close]',menu).forEach(a=>a.addEventListener('click',closeMenu));
 
 /* ---------- collection ---------- */
-let cat='robes';
+let cat='short';
 $$('.tab').forEach(b=>b.onclick=()=>{cat=b.dataset.cat;$$('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));renderGrid()});
 function giftArt(){return `<div class="giftph"><div class="gc"><img src="${IMG.logoGold}" alt=""><span class="eyebrow" style="font-size:.6rem">Gift card</span></div></div>`}
 function renderGrid(){
   const list=S.products.filter(p=>p.visible&&p.cat===cat);
   $('#grid').innerHTML=list.map((p,i)=>`
     <article class="card" data-id="${p.id}" tabindex="0" style="animation:rise .8s ${i*.08}s both">
-      <div class="ph">${p.gift?giftArt():`<img src="${imgFor(p)}" alt="${esc(p.name)}" loading="lazy">`}
+      <div class="ph">${p.gift?giftArt():`<img src="${imgFor(p)}" alt="${esc(p.name)}" loading="lazy" decoding="async">`}
         <span class="badge">Felina edit</span>
         ${p.stock<=0?'<span class="soldout">Sold out</span>':''}
         <button class="quick" aria-label="Choose options for ${esc(p.name)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg></button>
       </div>
       <p class="tagline">${esc(p.tag)}</p>
       <h3>${esc(p.name)}</h3>
+      ${p.gift?'':`<p class="material">${esc(matSatin())} or ${esc(matSilk())}</p>`}
       <p class="price">${p.gift?'From ':''}${money(p.price)}</p>
       ${p.gift?'<p class="tagline">50% of a gift card is non-refundable</p>':''}
     </article>`).join('')||'<p class="empty">New pieces are on their way.</p>';
@@ -837,24 +861,29 @@ function closeSheets(){scrim.classList.remove('on');pm.classList.remove('on');dr
 scrim.onclick=closeSheets;document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheets();closeMenu()}});
 function openProduct(id,asGift=false){
   const p=prod(id);if(!p)return;
-  const sel={mode:p.gift||asGift?'gift':'',giftChoice:asGift&&!p.gift?'product':'',fit:'',fabric:'Satin',length:105,width:60,shoulders:40,qty:1,amount:prod('gift')?.price||100};
+  track(p.id,'click');
+  const sel={mode:p.gift||asGift?'gift':'',giftChoice:asGift&&!p.gift?'product':'',fit:'',fabric:'Satin',length:p.baseLength||105,width:60,shoulders:40,qty:1,amount:prod('gift')?.price||100,media:0};
   const chosen=()=>sel.mode==='gift'&&sel.giftChoice==='card'?prod('gift'):p;
   const fitting=()=>sel.mode==='gift'?sel.fit:sel.mode;
   const ready=()=>sel.mode==='gift'?sel.giftChoice==='card'||sel.giftChoice==='product'&&!!sel.fit:!!sel.mode;
   const unit=()=>chosen().gift?sel.amount:chosen().price+(sel.fabric==='Silk'?chosen().silk:0)+(fitting()==='self'?lengthExtra(sel.length):0);
   const fitButtons=()=>`<div class="choice-group"><span class="choice-heading">Find your fit</span><div class="choice-list"><button class="choice" data-fit="self" aria-pressed="${fitting()==='self'}"><b>You know your curves by heart</b><small>Choose your measurements on our raspberry rulers.</small></button><button class="choice" data-fit="expert" aria-pressed="${fitting()==='expert'}"><b>Let expert hands find your perfect fit</b><small>Continue on WhatsApp after checkout so we can confirm the fit together.</small></button></div></div>`;
-  const fitControls=()=>`<div class="opt"><label class="t">Fabric</label><div class="chips"><button class="chip" data-fab="Satin" aria-pressed="${sel.fabric==='Satin'}">Satin</button><button class="chip" data-fab="Silk" aria-pressed="${sel.fabric==='Silk'}">Natural silk <span class="x">+${money(chosen().silk)}</span></button></div></div>
-    ${fitting()==='self'?MEASURES.map(m=>`<div class="measure"><div class="measure-head"><label for="measure-${m.key}">${m.label}</label><output for="measure-${m.key}" data-value="${m.key}">${sel[m.key]} cm</output></div><span class="measure-help">${m.help}</span><div class="measure-ruler" style="--steps:${m.max-m.min}"><input id="measure-${m.key}" type="range" min="${m.min}" max="${m.max}" step="1" value="${sel[m.key]}" data-measure="${m.key}" aria-valuetext="${sel[m.key]} centimeters"></div><div class="measure-ends"><span>${m.min} cm</span><span>${m.max} cm</span></div>${m.key==='length'?`<span class="measure-price" data-length-extra>${lengthExtra(sel.length)?`Length adjustment +${money(lengthExtra(sel.length))}`:'Length included in price'}</span>`:''}</div>`).join(''):`<p class="choice-note">Your order uses the standard length price. FELINA will confirm the fit and any custom length price with you before fulfillment.</p>`}`;
+  const fitControls=()=>`<div class="opt"><label class="t">Fabric</label><div class="chips"><button class="chip" data-fab="Satin" aria-pressed="${sel.fabric==='Satin'}">${esc(matSatin())}</button><button class="chip" data-fab="Silk" aria-pressed="${sel.fabric==='Silk'}">${esc(matSilk())} <span class="x">+${money(chosen().silk)}</span></button></div></div>
+    ${fitting()==='self'?MEASURES.map(m=>`<div class="measure"><div class="measure-head"><label for="measure-${m.key}">${m.label}</label><output for="measure-${m.key}" data-value="${m.key}">${sel[m.key]} cm</output></div><span class="measure-help">${m.help}</span><div class="measure-ruler" style="--steps:${m.max-m.min}"><input id="measure-${m.key}" type="range" min="${m.min}" max="${m.max}" step="1" value="${sel[m.key]}" data-measure="${m.key}" aria-valuetext="${sel[m.key]} centimeters"></div><div class="measure-ends"><span>${m.min} cm</span><span>${m.max} cm</span></div>${m.key==='length'?`<span class="measure-price" data-length-extra>${lengthExtra(sel.length)?`Length adjustment +${money(lengthExtra(sel.length))}`:'Length included in price'}</span>`:''}</div>`).join(''):`<p class="choice-note">Your order uses the standard ${chosen().lengthStyle?esc(chosen().lengthStyle.toLowerCase())+'-robe':'length'} price. FELINA will confirm the fit and any custom length price with you before fulfillment.</p>`}`;
   const quantityControls=()=>`<div class="opt"><label class="t">Quantity</label><div class="qty"><button data-q="-1" aria-label="Less">−</button><span>${sel.qty}</span><button data-q="1" aria-label="More">+</button></div></div>
     <p class="a-note" style="color:var(--muted);font-size:.85rem">${chosen().stock<=0?'Sold out for now. Message us to be first in line.':chosen().stock<=5?`Only ${chosen().stock} left.`:'Made with care, delivered across Lebanon.'}</p>`;
   const draw=()=>{
     const previousScroll=$('.sheet-b',pm)?.scrollTop||0,target=chosen();
+    const media=target.gift?[]:mediaFor(target),active=media[sel.media]||media[0];
+    const main=!active?`<div style="aspect-ratio:3/4">${giftArt()}</div>`:active.type==='video'?`<video src="${active.src}" controls muted playsinline preload="metadata" poster="${imgFor(target)}" aria-label="${esc(target.name)} video"></video>`:`<img src="${active.src}" alt="${esc(target.name)}" decoding="async">`;
+    const thumbs=media.length>1?`<div class="media-thumbs">${media.map((m,i)=>`<button class="media-thumb" data-media="${i}" aria-label="View ${m.type} ${i+1} of ${media.length}" aria-pressed="${i===sel.media}">${m.type==='video'?`<img src="${imgFor(target)}" alt=""><span class="play">▶</span>`:`<img src="${m.src}" alt="" loading="lazy">`}</button>`).join('')}</div>`:'';
     pm.innerHTML=`
     <div class="sheet-h"><span class="eyebrow" style="color:var(--rasp)">${esc(target.tag)}</span><button class="iconbtn" data-x aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
     <div class="sheet-b"><div class="pd">
-      <div class="ph">${target.gift?`<div style="aspect-ratio:3/4">${giftArt()}</div>`:`<img src="${imgFor(target)}" alt="${esc(target.name)}">`}</div>
+      <div class="product-media"><div class="ph">${main}</div>${thumbs}</div>
       <div class="info">
         <h3 id="pmTitle">${esc(target.name)}</h3>
+        ${target.gift?'':`<p class="material">${esc(matSatin())} or ${esc(matSilk())}</p>`}
         <p style="font-weight:300">${esc(target.desc)}</p>
         ${sel.mode==='gift'?`<div class="choice-group gift-choice"><span class="choice-heading">A gift, beautifully chosen</span><div class="choice-list"><button class="choice" data-gift-choice="card" aria-pressed="${sel.giftChoice==='card'}"><b>A FELINA gift card</b><small>Let her choose the piece and fit she loves. Fifty percent of a gift card is non-refundable.</small></button><button class="choice" data-gift-choice="product" aria-pressed="${sel.giftChoice==='product'}"><b>Gift an actual piece</b><small>Choose the robe now and mark it as a gift. A gifted piece follows the made-to-measure agreement.</small></button></div><p class="choice-note">Fifty percent of every gift card is non-refundable, whether or not it has been spent.</p>${!p.gift?'<button class="btn ghost" data-back-fit style="padding:.65rem 1rem;font-size:.72rem">Back to fitting choices</button>':''}</div>
           ${sel.giftChoice==='card'?`<div class="opt"><label class="t">Gift card amount</label><div class="chips">${[50,100,150,250].map(a=>`<button class="chip" data-amt="${a}" aria-pressed="${sel.amount===a}">${money(a)}</button>`).join('')}</div></div>${quantityControls()}`:''}
@@ -864,6 +893,7 @@ function openProduct(id,asGift=false){
     ${ready()?`<div class="sheet-f"><button class="btn" data-add ${target.stock<=0||!S.settings.open?'disabled':''}>${!S.settings.open?'Store is closed for now':`Add to bag · ${money(unit()*sel.qty)}`}</button></div>`:''}`;
     $('.sheet-b',pm).scrollTop=previousScroll;
     $('[data-x]',pm).onclick=closeSheets;
+    $$('[data-media]',pm).forEach(b=>b.onclick=()=>{sel.media=+b.dataset.media;draw()});
     $$('[data-fit]',pm).forEach(b=>b.onclick=()=>{if(sel.mode==='gift')sel.fit=b.dataset.fit;else sel.mode=b.dataset.fit;draw()});
     const giftOpen=$('[data-gift-open]',pm);if(giftOpen)giftOpen.onclick=()=>{sel.mode='gift';sel.giftChoice='';sel.fit='';draw();$('.sheet-b',pm).scrollTop=0};
     const backFit=$('[data-back-fit]',pm);if(backFit)backFit.onclick=()=>{sel.mode='';sel.giftChoice='';sel.fit='';draw();$('.sheet-b',pm).scrollTop=0};
@@ -883,8 +913,8 @@ function openProduct(id,asGift=false){
       const product=chosen(),fit=product.gift?'':fitting(),gift=sel.mode==='gift'&&!product.gift;
       const key=[product.id,fit,product.gift?'':sel.fabric,fit==='self'?sel.length:'',fit==='self'?sel.width:'',fit==='self'?sel.shoulders:'',product.gift?sel.amount:'',gift].join('|');
       const ex=cart.find(c=>c.key===key);
-      if(ex)ex.qty+=sel.qty;else cart.push({key,pid:product.id,name:product.name,fit,gift,fabric:product.gift?'':sel.fabric,length:fit==='self'?sel.length:'',width:fit==='self'?sel.width:'',shoulders:fit==='self'?sel.shoulders:'',price:unit(),qty:sel.qty,img:product.gift?'gift':product.img});
-      saveCart();burst(e.clientX,e.clientY);closeSheets();toast(`${product.name} added to your bag`);
+      if(ex)ex.qty+=sel.qty;else cart.push({key,pid:product.id,name:product.name,fit,gift,fabric:product.gift?'':sel.fabric,lengthStyle:product.lengthStyle||'',length:fit==='self'?sel.length:'',width:fit==='self'?sel.width:'',shoulders:fit==='self'?sel.shoulders:'',color:product.color||'',price:unit(),qty:sel.qty,img:product.gift?'gift':product.img});
+      saveCart();track(product.id,'cart',sel.qty);burst(e.clientX,e.clientY);closeSheets();toast(`${product.name} added to your bag`);
       const bb=$('#bagBtn');bb.classList.remove('bump');void bb.offsetWidth;bb.classList.add('bump');
     };
   };
@@ -923,7 +953,7 @@ async function placeOrder(){
   const err=$('#coErr');
   const emailOk=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim());
   if(!d.name.trim()||!emailOk||d.phone.replace(/\D/g,'').length<7||!d.address.trim()||!d.building.trim()){err.hidden=false;err.textContent='Please add your name, a real email, a WhatsApp number, your street, and a building, floor, or landmark.';return}
-  if(!d.agree){err.hidden=false;err.textContent='Please read and agree to the order agreement before the order can be finished.';return}
+  if(!d.agree){err.hidden=false;err.textContent='Please read and agree to the order policy before the order can be placed.';return}
   const customer={name:d.name.trim(),email:d.email.trim(),phone:d.phone.trim(),city:d.city,address:d.address.trim(),building:d.building.trim(),window:d.window,agreed:true};
   let order;
   if(ONLINE){
@@ -939,17 +969,14 @@ async function placeOrder(){
     placing=false;syncStore().then(renderGrid);
   }else{
     const s=sub(),fe=fee(s);
-    const id='F'+(1041+S.orders.length+Math.floor(Math.random()*9));
-    order={id,date:Date.now(),customer,items:cart.map(({pid,name,fit,gift,fabric,length,width,shoulders,color,qty,price})=>({pid,name,fit,gift,fabric,length,width,shoulders,...(color?{color}:{}),qty,price})),subtotal:s,delivery:fe,total:s+fe,status:'new',note:(d.note||'').trim()};
-    S.orders.push(order);
-    order.items.forEach(it=>{const p=prod(it.pid);if(p)p.stock=Math.max(0,p.stock-it.qty)});
-    save();
+    const id='W'+Date.now().toString(36).toUpperCase().slice(-6);
+    order={id,date:Date.now(),customer,items:cart.map(({pid,name,fit,gift,fabric,lengthStyle,length,width,shoulders,color,qty,price})=>({pid,name,fit,gift,fabric,lengthStyle,length,width,shoulders,color,qty,price})),subtotal:s,delivery:fe,total:s+fe,status:'new',note:(d.note||'').trim()};
   }
   cart=[];saveCart();coDraft={};promo=null;promoMsg=null;renderGrid();
   step='done';
   const id=order.id;
   const needsExpert=order.items.some(i=>i.fit==='expert');
-  const lines=order.items.map((i,n)=>`${n+1}. ${i.qty} × ${i.name}${i.gift?' (gift)':''}${i.fabric?`, ${i.fabric}`:''}${i.fit==='self'?`, length ${i.length} cm, flat width ${i.width} cm, shoulders ${i.shoulders} cm`:''}${i.fit==='expert'?', expert fitting requested':''}, ${money(i.price)} each`).join('\n');
+  const lines=order.items.map((i,n)=>`${n+1}. ${i.qty} × ${i.name}${i.gift?' (gift)':''}${i.fabric?`, ${materialName(i.fabric)}`:''}${i.lengthStyle?`, ${i.lengthStyle}`:''}${i.fit==='self'?`, length ${i.length} cm, flat width ${i.width} cm, shoulders ${i.shoulders} cm`:''}${i.fit==='expert'?', expert fitting requested':''}${i.color?`, ${i.color}`:''}, ${money(i.price)} each`).join('\n');
   const msg=[
     `Hello Casa di Felina, I placed order ${id}.`,
     '',
@@ -970,7 +997,7 @@ async function placeOrder(){
     `Delivery: ${order.delivery?money(order.delivery):'Free'}`,
     `Total: ${money(order.total)}`,
     '',
-    'I agree to the Casa di Felina order agreement. Made-to-measure pieces follow the details above, and fifty percent of a gift card is non-refundable.',
+    'I have read and agree to the Casa di Felina order policy. Every piece is handmade to the details above, and fifty percent of a gift card is non-refundable.',
     needsExpert?'Please help me confirm the fit.':''
   ].filter(Boolean).join('\n');
   const wa=S.settings.whatsapp.replace(/\D/g,'');
@@ -985,7 +1012,7 @@ function drawBag(){
   if(step==='done'){return}
   if(!cart.length){drawer.innerHTML=`<div class="sheet-h"><h3>Your bag</h3><button class="iconbtn" data-x aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><div class="sheet-b"><div class="empty"><img src="${IMG.rasp2}" alt=""><p>Your bag is empty, for now.</p><button class="btn ghost" data-shop>Discover the collection</button></div></div>`;
     $('[data-x]',drawer).onclick=closeSheets;$('[data-shop]',drawer).onclick=()=>{closeSheets();location.hash='collection'};return}
-  const lines=cart.map((c,i)=>`<div class="line">${c.img==='gift'?`<div style="width:72px;height:96px">${giftArt()}</div>`:`<img src="${IMG[c.img]}" alt="">`}<div style="min-width:0"><b style="font-family:var(--f-display);font-size:1.15rem;font-weight:400">${esc(c.name)}</b><div class="meta">${itemDetails(c)||'Gift card'}</div><div class="qty" style="margin-top:.5rem"><button data-dq="${i}" data-d="-1" aria-label="Less">−</button><span>${c.qty}</span><button data-dq="${i}" data-d="1" aria-label="More">+</button></div><br><button class="rm" data-rm="${i}">Remove</button></div><b style="font-variant-numeric:tabular-nums">${money(c.price*c.qty)}</b></div>`).join('');
+  const lines=cart.map((c,i)=>`<div class="line">${c.img==='gift'?`<div style="width:72px;height:96px">${giftArt()}</div>`:`<img src="${IMG[c.img]||IMG.rasp1}" alt="">`}<div style="min-width:0"><b style="font-family:var(--f-display);font-size:1.15rem;font-weight:400">${esc(c.name)}</b><div class="meta">${itemDetails(c)||'Gift card'}</div><div class="qty" style="margin-top:.5rem"><button data-dq="${i}" data-d="-1" aria-label="Less">−</button><span>${c.qty}</span><button data-dq="${i}" data-d="1" aria-label="More">+</button></div><br><button class="rm" data-rm="${i}">Remove</button></div><b style="font-variant-numeric:tabular-nums">${money(c.price*c.qty)}</b></div>`).join('');
   const totals=`<div class="sum"><span>Subtotal</span><span>${money(s)}</span></div>${off?`<div class="sum"><span>Discount · ${esc(promo.code)}</span><span>−${money(off)}</span></div>`:''}<div class="sum"><span>Delivery</span><span>${f?money(f):'Free'}</span></div>${f?`<div class="a-note" style="color:var(--muted);font-size:.8rem">Free delivery from ${money(S.settings.freeOver)}</div>`:''}<div class="sum total"><span>Total</span><span>${money(s-off+f)}</span></div>`;
   if(step==='bag'){
     drawer.innerHTML=`<div class="sheet-h"><h3>Your bag</h3><button class="iconbtn" data-x aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><div class="sheet-b">${lines}</div><div class="sheet-f">${totals}<button class="btn" data-next>Checkout</button></div>`;
@@ -1001,7 +1028,11 @@ function drawBag(){
       <div class="field"><label for="co-when">Preferred delivery time</label><select id="co-when" name="window">${['Morning, 9 to 13','Afternoon, 13 to 17','Evening, 17 to 20','Whenever suits the house'].map(w=>`<option ${coDraft.window===w?'selected':''}>${esc(w)}</option>`).join('')}</select></div>
       <div class="field"><label for="co-note">Note for the house</label><textarea id="co-note" name="note" rows="2" placeholder="Gift message, gate code, anything the atelier should know">${esc(coDraft.note||'')}</textarea></div>
       ${ONLINE?`<div class="field"><label for="co-code">Discount code</label><div class="promo"><input id="co-code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Optional" value="${esc(promo?promo.code:coDraft.code||'')}" ${promo?'readonly':''}><button type="button" class="btn ghost" data-promo>${promo?'Remove':'Apply'}</button></div>${promoMsg?`<p class="${promoMsg.bad?'err':'promo-ok'}">${esc(promoMsg.text)}</p>`:''}</div>`:''}
-      <label class="agree"><input type="checkbox" name="agree" ${coDraft.agree?'checked':''}><span>I have read and agree to the <a href="policy.html" target="_blank" rel="noopener">order agreement</a> before this order is finished. Made-to-measure pieces are prepared to the details in this bag, and fifty percent of a gift card is non-refundable.</span></label>
+      <section class="policy-box">
+        <p class="eyebrow">Order policy</p>
+        <p>Every piece is handmade from scratch and made to order to the details in this bag. Confirmed orders are final and cannot be returned for a change of mind, and fifty percent of a gift card is non-refundable.</p>
+        <label class="agree"><input type="checkbox" name="agree" ${coDraft.agree?'checked':''}><span>I have read and agree to the <a href="policy.html" target="_blank" rel="noopener">order policy</a>.</span></label>
+      </section>
       <p class="a-note" style="color:var(--muted);font-size:.85rem">Cash on delivery in Lebanon. Every field above is sent with your order on WhatsApp so the house can confirm it.</p>
       <p class="err" id="coErr" hidden></p>
     </form></div>
@@ -1094,9 +1125,9 @@ const AR=$('#adminRoot');
 function aHead(title){return `<div class="a-ph"><button class="back" data-home aria-label="Back to dashboard"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button><h2>${title}</h2></div>`}
 function renderAdmin(){
   const L=live(),rev=L.reduce((a,o)=>a+o.total,0),newC=S.orders.filter(o=>o.status==='new').length;
-  const low=S.products.filter(p=>p.stock<=3).length;const hasSample=S.orders.some(o=>o.sample);
+  const low=S.products.filter(p=>p.stock<=3).length;
   const top=`<div class="a-top"><div class="brand"><img src="${IMG.logoGold}" alt="FELINA"><span>Admin</span></div><div style="display:flex;gap:.5rem;flex-wrap:wrap"><button class="a-link" data-logout type="button">Log out</button><a class="a-link" href="#top">View store ↗</a></div></div>`;
-  let h=ONLINE?'':`<div class="a-card a-note" style="margin-bottom:1rem;border:1px solid var(--warn)">Not connected to the shared store. Changes made here stay on this device only.</div>`;
+  let h='';
   if(aView==='home'){
     const hr=new Date().getHours();
     h+=`<div class="a-hello"><h1>${hr<12?'Good morning':hr<18?'Good afternoon':'Good evening'}, FELINA</h1><p>${newC?`${newC} new order${newC>1?'s':''} waiting for confirmation.`:'No new orders right now.'}${low?` ${low} product${low>1?'s are':' is'} running low.`:''}</p></div>
@@ -1111,7 +1142,7 @@ function renderAdmin(){
       ${tile('settings','Settings','Delivery and store setup')}
     </div>
     ${CONFLICTS.length?`<div class="a-card" style="margin-top:1.2rem;display:grid;gap:.5rem;border:1px solid var(--warn)"><div class="t">Phone and laptop had different saved values</div><p class="a-note">Before the store was shared, these were changed differently on two devices. The first value is the one now live everywhere. Change it in Products or Settings if the other one is right.</p>${CONFLICTS.map(c=>`<div class="a-row s"><span>${esc(c.label)}</span><span>${esc(fmtVal(c.kept))} <span style="opacity:.6">· other device: ${esc(fmtVal(c.other))}</span></span></div>`).join('')}</div>`:''}
-    ${hasSample?`<p class="a-note" style="margin-top:1.2rem">Showing sample orders marked <span class="sample">Sample</span> so you can see how everything works. Remove them in Settings.</p>`:''}`;
+`;
   }
   if(aView==='orders'){
     const list=S.orders.filter(o=>oFilter==='all'||o.status===oFilter).sort((a,b)=>b.date-a.date);
@@ -1125,9 +1156,9 @@ function renderAdmin(){
       <a class="a-btn wa" style="text-decoration:none" target="_blank" rel="noopener" href="${waLink(o.customer.phone,statusMsg(o))}">WhatsApp ${esc(o.customer.name.split(' ')[0])}</a></div></details>`).join('')||'<div class="a-card a-note">No orders with this status.</div>'}</div>`;
   }
   if(aView==='products'){
-    h+=aHead('Products')+`<p class="a-note">Changes go live on the store instantly. Silk adds the silk price on top of the base price.</p><div class="a-list">${S.products.map(p=>`<div class="a-card prod-ed">${p.gift?`<div style="width:64px;height:84px;border-radius:10px;overflow:hidden">${giftArt()}</div>`:`<img src="${imgFor(p)}" alt="">`}<div style="display:grid;gap:.7rem;min-width:0">
-      <div class="a-row"><div><div class="t">${esc(p.name)}</div><div class="s">${p.cat==='robes'?'Robes':'Exclusive'} · <span class="${p.stock<=0?'stock-out':p.stock<=3?'stock-low':''}">${p.stock<=0?'Sold out':p.stock+' in stock'}</span></div></div><button class="toggle" role="switch" aria-checked="${p.visible}" aria-label="Show ${esc(p.name)} on store" data-vis="${p.id}"></button></div>
-      <div class="g"><label>Name<input class="a-in" id="pn-${p.id}" data-pf="name" data-pid="${p.id}" value="${esc(p.name)}"></label><label>Price (${S.settings.currency})<input class="a-in" id="pp-${p.id}" type="number" min="0" data-pf="price" data-pid="${p.id}" value="${p.price}"></label>${p.gift?'':`<label>Silk extra<input class="a-in" id="ps-${p.id}" type="number" min="0" data-pf="silk" data-pid="${p.id}" value="${p.silk}"></label>`}<label>Stock<input class="a-in" id="pk-${p.id}" type="number" min="0" data-pf="stock" data-pid="${p.id}" value="${p.stock}"></label><label>Collection<select class="a-in" id="pc-${p.id}" data-pf="cat" data-pid="${p.id}"><option value="robes" ${p.cat==='robes'?'selected':''}>Robes</option><option value="exclusive" ${p.cat==='exclusive'?'selected':''}>Exclusive</option></select></label></div>
+    h+=aHead('Products')+`<p class="a-note">Changes go live on the store instantly, on every phone and laptop. ${esc(matSilk())} adds the silk extra on top of the base price.</p><div class="a-list">${S.products.map(p=>`<div class="a-card prod-ed">${p.gift?`<div style="width:64px;height:84px;border-radius:10px;overflow:hidden">${giftArt()}</div>`:`<img src="${imgFor(p)}" alt="">`}<div style="display:grid;gap:.7rem;min-width:0">
+      <div class="a-row"><div><div class="t">${esc(p.name)}</div><div class="s">${p.gift?'Offered under Make it a gift':`${p.cat==='long'?'Long':'Short'} robe · ${mediaFor(p).length} in the gallery`} · <span class="${p.stock<=0?'stock-out':p.stock<=3?'stock-low':''}">${p.stock<=0?'Sold out':p.stock+' in stock'}</span></div></div><button class="toggle" role="switch" aria-checked="${p.visible}" aria-label="Show ${esc(p.name)} on store" data-vis="${p.id}"></button></div>
+      <div class="g"><label>Name<input class="a-in" id="pn-${p.id}" data-pf="name" data-pid="${p.id}" value="${esc(p.name)}"></label><label>Price (${S.settings.currency})<input class="a-in" id="pp-${p.id}" type="number" min="0" data-pf="price" data-pid="${p.id}" value="${p.price}"></label>${p.gift?'':`<label>Silk extra<input class="a-in" id="ps-${p.id}" type="number" min="0" data-pf="silk" data-pid="${p.id}" value="${p.silk}"></label>`}<label>Stock<input class="a-in" id="pk-${p.id}" type="number" min="0" data-pf="stock" data-pid="${p.id}" value="${p.stock}"></label>${p.gift?'':`<label>Collection<select class="a-in" id="pc-${p.id}" data-pf="cat" data-pid="${p.id}"><option value="short" ${p.cat==='short'?'selected':''}>Short robes</option><option value="long" ${p.cat==='long'?'selected':''}>Long robes</option></select></label>`}</div>
       <label class="s" style="display:grid;gap:.2rem;font-size:.72rem">Description<textarea class="a-in" id="pd-${p.id}" rows="2" data-pf="desc" data-pid="${p.id}">${esc(p.desc)}</textarea></label></div></div>`).join('')}</div>`;
   }
   if(aView==='whatsapp'){
@@ -1150,13 +1181,21 @@ function renderAdmin(){
     const byP={};L.forEach(o=>o.items.forEach(i=>{byP[i.name]=(byP[i.name]||0)+i.price*i.qty}));const tp=Object.entries(byP).sort((a,b)=>b[1]-a[1]);const tmax=tp[0]?.[1]||1;
     const silk=L.flatMap(o=>o.items).filter(i=>i.fabric==='Silk').reduce((a,i)=>a+i.qty,0),satin=L.flatMap(o=>o.items).filter(i=>i.fabric==='Satin').reduce((a,i)=>a+i.qty,0);
     const last7=vals.slice(7).reduce((a,b)=>a+b,0),prev7=vals.slice(0,7).reduce((a,b)=>a+b,0);
-    h+=aHead('Analytics')+`<div class="kpis"><div class="kpi"><b>${money(last7)}</b><span>Last 7 days</span></div><div class="kpi"><b>${prev7?((last7-prev7)/prev7*100>0?'+':'')+Math.round((last7-prev7)/prev7*100)+'%':'—'}</b><span>vs previous 7 days</span></div><div class="kpi"><b>${satin}:${silk}</b><span>Satin to silk</span></div><div class="kpi"><b>${S.orders.filter(o=>o.status==='cancelled').length}</b><span>Cancelled</span></div></div>
+    const funnel=S.products.filter(p=>!p.gift).map(p=>{const s=STATS.find(x=>x.productId===p.id)||{};return {name:p.name,clicks:s.clicks||0,held:Math.max(0,(s.carts||0)-(s.checkouts||0)),checkouts:s.checkouts||0}});
+    h+=aHead('Analytics')+`<div class="a-card"><div class="t" style="margin-bottom:.8rem">Each piece</div><div style="overflow-x:auto"><table class="a-table"><thead><tr><th>Piece</th><th>Opened</th><th>In bag, not ordered</th><th>Ordered</th></tr></thead><tbody>${funnel.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.clicks}</td><td>${r.held}</td><td>${r.checkouts}</td></tr>`).join('')}</tbody></table></div><p class="a-note">Opened counts every time a piece is opened on the store. In bag, not ordered is the number added to a bag minus the number ordered.</p></div>
+    <div class="kpis"><div class="kpi"><b>${money(last7)}</b><span>Last 7 days</span></div><div class="kpi"><b>${prev7?((last7-prev7)/prev7*100>0?'+':'')+Math.round((last7-prev7)/prev7*100)+'%':'—'}</b><span>vs previous 7 days</span></div><div class="kpi"><b>${satin}:${silk}</b><span>${esc(matSatin())} to ${esc(matSilk())}</span></div><div class="kpi"><b>${S.orders.filter(o=>o.status==='cancelled').length}</b><span>Cancelled</span></div></div>
     <div class="a-card"><div class="t" style="margin-bottom:.6rem">Revenue, last 14 days</div><div style="overflow-x:auto"><svg class="chart" viewBox="0 0 ${w} ${hh}" role="img" aria-label="Daily revenue bar chart">${grid}${bars}</svg></div></div>
     <div class="a-card"><div class="t" style="margin-bottom:.8rem">Best sellers</div><div class="bars-h">${tp.map(([n,v])=>`<div class="bar-h"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(n)}</span><i style="width:${v/tmax*100}%"></i><span class="v">${money(v)}</span></div>`).join('')||'<p class="a-note">No sales yet.</p>'}</div></div>`;
   }
   if(aView==='settings'){
     const st=S.settings;
-    h+=aHead('Settings')+`<div class="a-card a-row"><div><div class="t">Store open</div><div class="s">When off, customers can browse but can't add to bag.</div></div><button class="toggle" role="switch" aria-checked="${st.open}" aria-label="Store open" data-open></button></div>
+    h+=aHead('Settings')+`<p class="a-note">Every change saves by itself and shows on every phone and laptop.</p>
+    <div class="a-card" style="display:grid;gap:.9rem"><div class="t">Materials on the site</div><p class="a-note">Visitors see these names on the collection, on each piece, and when they choose a fabric. The first material is the standard price. The second adds the silk extra set on each piece.</p><div class="a-grid2">
+      <label class="s" style="display:grid;gap:.3rem">First material<input class="a-in" id="set-satin" data-set="satinName" maxlength="40" value="${esc(matSatin())}"></label>
+      <label class="s" style="display:grid;gap:.3rem">Second material<input class="a-in" id="set-silk" data-set="silkName" maxlength="40" value="${esc(matSilk())}"></label></div>
+      <label class="s" style="display:grid;gap:.3rem">First material, the line on the site<textarea class="a-in" id="set-satin-note" data-set="satinNote" maxlength="240" rows="2">${esc(st.satinNote||'')}</textarea></label>
+      <label class="s" style="display:grid;gap:.3rem">Second material, the line on the site<textarea class="a-in" id="set-silk-note" data-set="silkNote" maxlength="240" rows="2">${esc(st.silkNote||'')}</textarea></label></div>
+    <div class="a-card a-row"><div><div class="t">Store open</div><div class="s">When off, customers can browse but can't add to bag.</div></div><button class="toggle" role="switch" aria-checked="${st.open}" aria-label="Store open" data-open></button></div>
     <div class="a-card" style="display:grid;gap:.9rem"><div class="t">Delivery</div><div class="a-grid2">
       <label class="s" style="display:grid;gap:.3rem">Delivery fee (${st.currency})<input class="a-in" id="set-del" type="number" min="0" data-set="delivery" value="${st.delivery}"></label>
       <label class="s" style="display:grid;gap:.3rem">Free delivery from (${st.currency})<input class="a-in" id="set-free" type="number" min="0" data-set="freeOver" value="${st.freeOver}"></label></div>
@@ -1167,23 +1206,20 @@ function renderAdmin(){
     <div class="a-card" style="display:grid;gap:.7rem"><div class="t">Admin password</div><p class="a-note">The door to this panel. At least 8 characters.</p>
       <label class="s" style="display:grid;gap:.3rem">Current password<input class="a-in" id="pw-cur" type="password" autocomplete="current-password"></label>
       <label class="s" style="display:grid;gap:.3rem">New password<input class="a-in" id="pw-new" type="password" autocomplete="new-password" minlength="8"></label>
-      <button class="a-btn" type="button" data-pw>Update password</button></div>
-    ${ONLINE?`<div class="a-card" style="display:grid;gap:.7rem"><div class="t">Data</div><p class="a-note">Products, settings, orders and codes are saved in the house database, so every admin sees the same thing on any device.</p></div>`
-    :`<div class="a-card" style="display:grid;gap:.7rem"><div class="t">Data</div><p class="a-note">Store data is saved in this browser.</p><div class="ord-actions"><button class="a-btn sec" data-clear-sample ${hasSample?'':'disabled'}>Remove sample orders</button><button class="a-btn sec" data-reset>${resetArm?'Tap again to reset everything':'Reset store to start'}</button></div></div>`}`;
+      <button class="a-btn" type="button" data-pw>Update password</button></div>`;
   }
   if(aView==='codes'){
     const now=Date.now();
-    h+=aHead('Discount codes')+(ONLINE?`<p class="a-note">Customers type the code at checkout. Turn a code off at any time and it stops working straight away.</p>
+    h+=aHead('Discount codes')+`<p class="a-note">Customers type the code at checkout. Turn a code off at any time and it stops working straight away.</p>
     ${codeEdit?codeForm():`<div class="ord-actions"><button class="a-btn" data-code-new>New code</button></div>`}
     <div class="a-list">${CODES.map(c=>{const st=codeState(c,now);return `<div class="a-card" style="display:grid;gap:.7rem">
       <div class="a-row"><div style="min-width:0"><div class="t" style="letter-spacing:.06em">${esc(c.code)} <span class="pillst ${st[1]}">${st[0]}</span></div><div class="s">${codeSummary(c)}</div>${c.note?`<div class="s">${esc(c.note)}</div>`:''}</div><button class="toggle" role="switch" aria-checked="${c.active}" aria-label="Turn ${esc(c.code)} ${c.active?'off':'on'}" data-code-toggle="${esc(c.code)}"></button></div>
-      <div class="ord-actions"><button class="a-btn sec" data-code-edit="${esc(c.code)}">Edit</button><button class="a-btn sec" data-code-del="${esc(c.code)}">${delArm===c.code?'Tap again to delete':'Delete'}</button></div></div>`}).join('')||'<div class="a-card a-note">No codes yet. Create one and share it with your customers.</div>'}</div>`
-    :`<div class="a-card a-note">Discount codes need the shared store, so they only work on the live site.</div>`);
+      <div class="ord-actions"><button class="a-btn sec" data-code-edit="${esc(c.code)}">Edit</button><button class="a-btn sec" data-code-del="${esc(c.code)}">${delArm===c.code?'Tap again to delete':'Delete'}</button></div></div>`}).join('')||'<div class="a-card a-note">No codes yet. Create one and share it with your customers.</div>'}</div>`;
   }
   AR.innerHTML=top+`<div class="a-panel">${h}</div>`;
   bindAdmin();
 }
-let resetArm=false,codeEdit=null,delArm=null,legacyDone=false;
+let codeEdit=null,delArm=null,legacyDone=false;
 const ymd=t=>{const d=new Date(t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const dayD=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 function codeState(c,now){
@@ -1220,24 +1256,22 @@ function codeForm(){
     <div class="ord-actions"><button class="a-btn" type="submit">Save code</button><button class="a-btn sec" type="button" data-code-cancel>Cancel</button></div></form>`;
 }
 const fmtVal=v=>typeof v==='boolean'?(v?'on':'off'):String(v).length>60?String(v).slice(0,57)+'…':String(v);
-const legacyEdited=()=>{
-  const pick=d=>JSON.stringify([d.products.map(p=>[p.id,p.name,p.price,p.silk,p.stock,p.cat,p.visible]),['whatsapp','delivery','freeOver','currency','open','cities','adminPass'].map(k=>d.settings?.[k])]);
-  return pick(LEGACY)!==pick(seed());
-};
 async function adoptLegacy(){
-  const upload=legacyEdited();
-  const r=upload?await api('import',{method:'POST',body:{products:LEGACY.products,settings:LEGACY.settings}}):null;
-  legacyDone=true;
+  const r=await api('import',{method:'POST',body:{products:LEGACY.products,settings:LEGACY.settings||{}}});
+  legacyDone=true;LEGACY=null;
   try{localStorage.removeItem(KEY)}catch(e){}
   if(r?.applied)toast('Changes saved on this device are now shared with every device');
-  return !!r;
 }
+function renderOffline(){
+  AR.innerHTML=`<div class="a-login"><img src="${IMG.logoGold}" alt="FELINA"><h1>Store admin</h1><p class="a-note">Connecting to the store… This page keeps trying by itself, so nothing is saved on this device alone.</p><a class="a-link" href="#top">Back to the store</a></div>`;
+}
+setInterval(()=>{if(ONLINE||document.visibilityState!=='visible')return;syncStore().then(()=>{if(!ONLINE)return;renderGrid();paintFoot();if(location.hash==='#admin')route()})},8000);
 async function refreshAdmin(){
-  if(!ONLINE)return renderAdmin();
+  if(!ONLINE)return renderOffline();
   try{
     if(LEGACY&&!legacyDone)await adoptLegacy();
-    const [st,os,cs,im]=await Promise.all([api('store'),api('orders'),api('codes'),api('import')]);
-    applyStore(st);S.orders=os.orders;CODES=cs.codes;CONFLICTS=im.conflicts;renderGrid();paintFoot();
+    const [st,os,cs,im,an]=await Promise.all([api('store'),api('orders'),api('codes'),api('import'),api('analytics')]);
+    applyStore(st);S.orders=os.orders;CODES=cs.codes;CONFLICTS=im.conflicts;STATS=an.items;renderGrid();paintFoot();
     if(location.hash==='#admin'&&adminOk)renderAdmin();
   }catch(e){
     if(e.status===401){adminOk=false;if(location.hash==='#admin')renderLogin()}
@@ -1258,11 +1292,11 @@ function bindAdmin(){
   $$('[data-go]',AR).forEach(b=>b.onclick=()=>{aView=b.dataset.go;renderAdmin();scrollTo(0,0)});
   $$('[data-home]',AR).forEach(b=>b.onclick=()=>{aView='home';renderAdmin()});
   $$('[data-of]',AR).forEach(b=>b.onclick=()=>{oFilter=b.dataset.of;renderAdmin()});
-  const commit=(path,body,msg)=>ONLINE?remote(path,{method:'PATCH',body}).then(()=>toast(msg),()=>{}):(save(),toast(msg));
+  const commit=(path,body,msg)=>remote(path,{method:'PATCH',body}).then(()=>toast(msg),()=>{});
   $$('[data-st]',AR).forEach(s=>s.onchange=()=>{const o=S.orders.find(x=>x.id===s.dataset.st);o.status=s.value;commit('orders/'+encodeURIComponent(o.id),{status:o.status},`${o.id} marked ${s.value}`);renderAdmin()});
   $$('[data-pf]',AR).forEach(i=>i.onchange=()=>{const p=prod(i.dataset.pid),f=i.dataset.pf;p[f]=['price','silk','stock'].includes(f)?Math.max(0,+i.value||0):i.value;commit('products/'+encodeURIComponent(p.id),{[f]:p[f]},'Saved');renderGrid();renderAdmin()});
   $$('[data-vis]',AR).forEach(b=>b.onclick=()=>{const p=prod(b.dataset.vis);p.visible=!p.visible;commit('products/'+encodeURIComponent(p.id),{visible:p.visible},p.visible?`${p.name} is visible`:`${p.name} is hidden`);renderGrid();renderAdmin()});
-  $$('[data-set]',AR).forEach(i=>i.onchange=()=>{const k=i.dataset.set;S.settings[k]=['delivery','freeOver'].includes(k)?Math.max(0,+i.value||0):i.value.trim();commit('settings',{[k]:S.settings[k]},'Settings saved');renderGrid();paintFoot()});
+  $$('[data-set]',AR).forEach(i=>i.onchange=()=>{const k=i.dataset.set;S.settings[k]=['delivery','freeOver'].includes(k)?Math.max(0,+i.value||0):i.value.trim();commit('settings',{[k]:S.settings[k]},'Settings saved');renderGrid();paintFoot();paintMaterials()});
   const op=$('[data-open]',AR);op&&(op.onclick=()=>{S.settings.open=!S.settings.open;commit('settings',{open:S.settings.open},S.settings.open?'Store is open':'Store is closed');renderAdmin()});
   const cn=$('[data-code-new]',AR);cn&&(cn.onclick=()=>{codeEdit='new';delArm=null;renderAdmin();$('#codeForm [name=code]',AR)?.focus()});
   $$('[data-code-edit]',AR).forEach(b=>b.onclick=()=>{codeEdit=b.dataset.codeEdit;delArm=null;renderAdmin();scrollTo(0,0)});
@@ -1281,19 +1315,11 @@ function bindAdmin(){
       codeEdit=null;toast(`${r.code.code} saved`);renderAdmin();
     }catch(err){btn.disabled=false;if(err.status===401){adminOk=false;renderLogin();return}er.hidden=false;er.textContent=err.message}
   });
-  const cs=$('[data-clear-sample]',AR);cs&&(cs.onclick=()=>{S.orders=S.orders.filter(o=>!o.sample);save();toast('Sample orders removed');renderAdmin()});
-  const rs=$('[data-reset]',AR);rs&&(rs.onclick=()=>{if(!resetArm){resetArm=true;renderAdmin();setTimeout(()=>{resetArm=false;aView==='settings'&&renderAdmin()},4000);return}resetArm=false;S=seed();save();renderGrid();toast('Store reset. The admin password is the original one again.');renderAdmin()});
-  const lo=$('[data-logout]',AR);lo&&(lo.onclick=()=>{sessionStorage.removeItem('felina.admin');adminOk=false;if(ONLINE)api('logout',{method:'POST'}).catch(()=>{});renderLogin()});
+  const lo=$('[data-logout]',AR);lo&&(lo.onclick=()=>{adminOk=false;api('logout',{method:'POST'}).catch(()=>{});renderLogin()});
   const pw=$('[data-pw]',AR);pw&&(pw.onclick=async()=>{
     const cur=$('#pw-cur').value, next=$('#pw-new').value;
-    if(ONLINE){
-      if(next.length<8){toast('Use at least 8 characters');return}
-      try{await api('password',{method:'PUT',body:{current:cur,next}});$('#pw-cur').value='';$('#pw-new').value='';toast('Password updated on every device')}catch(e){toast(e.message)}
-      return;
-    }
-    if((await sha(cur))!==S.settings.adminPass){toast('Current password is wrong');return}
     if(next.length<8){toast('Use at least 8 characters');return}
-    S.settings.adminPass=await sha(next);save();$('#pw-cur').value='';$('#pw-new').value='';toast('Password updated');
+    try{await api('password',{method:'PUT',body:{current:cur,next}});$('#pw-cur').value='';$('#pw-new').value='';toast('Password updated on every device')}catch(e){toast(e.message)}
   });
 }
 function renderLogin(){
@@ -1309,18 +1335,14 @@ function renderLogin(){
   $('#aLogin').onsubmit=async e=>{
     e.preventDefault();
     const err=t=>{$('#aErr').hidden=false;$('#aErr').textContent=t};
-    if(ONLINE){
-      const b=$('#aLogin button[type=submit]');b.disabled=true;
-      try{await api('login',{method:'POST',body:{password:$('#aPass').value}})}catch(x){b.disabled=false;err(x.message);return}
-      adminOk=true;aView='home';renderAdmin();refreshAdmin();return;
-    }
-    if((await sha($('#aPass').value))!==S.settings.adminPass){err('That password does not open the door.');return}
-    sessionStorage.setItem('felina.admin','1');adminOk=true;aView='home';renderAdmin();
+    const b=$('#aLogin button[type=submit]');b.disabled=true;
+    try{await api('login',{method:'POST',body:{password:$('#aPass').value}})}catch(x){b.disabled=false;err(x.status?x.message:'The store could not be reached. Please try again.');return}
+    adminOk=true;aView='home';renderAdmin();refreshAdmin();
   };
 }
 
 /* ---------- routing ---------- */
-let adminOk=sessionStorage.getItem('felina.admin')==='1';
+let adminOk=false;
 function route(){
   const adm=location.hash==='#admin';
   $('#store').hidden=adm;$('#admin').hidden=!adm;
@@ -1332,10 +1354,9 @@ function route(){
       if(adminOk&&S.orders)renderAdmin();else wait();
       api('session').then(s=>{adminOk=s.admin;if(location.hash!=='#admin')return;adminOk?refreshAdmin():renderLogin()}).catch(()=>{adminOk=false;renderLogin()});
     }
-    else adminOk?renderAdmin():renderLogin();
+    else renderOffline();
   }else{if(!B.length)requestAnimationFrame(()=>{initBerries();requestAnimationFrame(tick)})}
 }
-async function sha(s){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')}
 function paintFoot(){const n=S.settings.whatsapp;const el=$('#footWa');if(el)el.textContent=n;const a=$('#footWaLink');if(a)a.href='https://wa.me/'+n.replace(/\D/g,'')}
 addEventListener('hashchange',route);
 const adminBusy=()=>!!codeEdit||[...AR.querySelectorAll('input,textarea')].some(i=>i.type!=='checkbox'&&i.value!==i.defaultValue)||!!document.activeElement?.closest?.('#adminRoot input,#adminRoot textarea,#adminRoot select');
@@ -1345,7 +1366,7 @@ document.addEventListener('visibilitychange',()=>{
   if(location.hash==='#admin'){if(adminOk&&!adminBusy())refreshAdmin()}
   else syncStore().then(()=>{renderGrid();paintFoot()});
 });
-renderBagCount();route();
+renderBagCount();paintMaterials();route();
 syncStore().then(()=>{renderGrid();paintFoot();if(location.hash==='#admin')route()});
 })();
 </script>
