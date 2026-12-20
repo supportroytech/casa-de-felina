@@ -1167,8 +1167,7 @@ function renderAdmin(){
       <label class="s" style="display:grid;gap:.3rem">Current password<input class="a-in" id="pw-cur" type="password" autocomplete="current-password"></label>
       <label class="s" style="display:grid;gap:.3rem">New password<input class="a-in" id="pw-new" type="password" autocomplete="new-password" minlength="8"></label>
       <button class="a-btn" type="button" data-pw>Update password</button></div>
-    ${ONLINE?`${LEGACY&&!legacyDone?`<div class="a-card" style="display:grid;gap:.7rem;border:1px solid var(--warn)"><div class="t">Older copy on this device</div><p class="a-note">This browser still holds products, prices and settings saved before the store was shared. If this is the device where the latest changes were made, upload them so every phone and laptop uses the same copy.</p><div class="ord-actions"><button class="a-btn" data-import>Upload this device's copy</button><button class="a-btn sec" data-import-skip>Discard it</button></div></div>`:''}
-    <div class="a-card" style="display:grid;gap:.7rem"><div class="t">Data</div><p class="a-note">Products, settings, orders and codes are saved in the house database, so every admin sees the same thing on any device.</p></div>`
+    ${ONLINE?`<div class="a-card" style="display:grid;gap:.7rem"><div class="t">Data</div><p class="a-note">Products, settings, orders and codes are saved in the house database, so every admin sees the same thing on any device.</p></div>`
     :`<div class="a-card" style="display:grid;gap:.7rem"><div class="t">Data</div><p class="a-note">Store data is saved in this browser.</p><div class="ord-actions"><button class="a-btn sec" data-clear-sample ${hasSample?'':'disabled'}>Remove sample orders</button><button class="a-btn sec" data-reset>${resetArm?'Tap again to reset everything':'Reset store to start'}</button></div></div>`}`;
   }
   if(aView==='codes'){
@@ -1219,9 +1218,22 @@ function codeForm(){
     <p class="err" id="codeErr" hidden style="color:var(--bad)"></p>
     <div class="ord-actions"><button class="a-btn" type="submit">Save code</button><button class="a-btn sec" type="button" data-code-cancel>Cancel</button></div></form>`;
 }
+const legacyEdited=()=>{
+  const pick=d=>JSON.stringify([d.products.map(p=>[p.id,p.name,p.price,p.silk,p.stock,p.cat,p.visible]),['whatsapp','delivery','freeOver','currency','open','cities','adminPass'].map(k=>d.settings?.[k])]);
+  return pick(LEGACY)!==pick(seed());
+};
+async function adoptLegacy(st){
+  const upload=!st.updatedAt&&legacyEdited();
+  if(upload)await api('import',{method:'POST',body:{products:LEGACY.products,settings:LEGACY.settings}});
+  legacyDone=true;
+  try{localStorage.removeItem(KEY)}catch(e){}
+  if(upload)toast('This device\'s saved prices and settings are now shared with every device');
+  return upload;
+}
 async function refreshAdmin(){
   if(!ONLINE)return renderAdmin();
   try{
+    if(LEGACY&&!legacyDone&&await adoptLegacy(await api('store')))return refreshAdmin();
     const [st,os,cs]=await Promise.all([api('store'),api('orders'),api('codes')]);
     applyStore(st);S.orders=os.orders;CODES=cs.codes;renderGrid();paintFoot();
     if(location.hash==='#admin'&&adminOk)renderAdmin();
@@ -1250,8 +1262,6 @@ function bindAdmin(){
   $$('[data-vis]',AR).forEach(b=>b.onclick=()=>{const p=prod(b.dataset.vis);p.visible=!p.visible;commit('products/'+encodeURIComponent(p.id),{visible:p.visible},p.visible?`${p.name} is visible`:`${p.name} is hidden`);renderGrid();renderAdmin()});
   $$('[data-set]',AR).forEach(i=>i.onchange=()=>{const k=i.dataset.set;S.settings[k]=['delivery','freeOver'].includes(k)?Math.max(0,+i.value||0):i.value.trim();commit('settings',{[k]:S.settings[k]},'Settings saved');renderGrid();paintFoot()});
   const op=$('[data-open]',AR);op&&(op.onclick=()=>{S.settings.open=!S.settings.open;commit('settings',{open:S.settings.open},S.settings.open?'Store is open':'Store is closed');renderAdmin()});
-  const im=$('[data-import]',AR);im&&(im.onclick=async()=>{im.disabled=true;try{await remote('import',{method:'POST',body:{products:LEGACY.products,settings:LEGACY.settings}});legacyDone=true;try{localStorage.removeItem(KEY)}catch(e){}toast('Uploaded. Every device now uses this copy.');refreshAdmin()}catch(e){im.disabled=false}});
-  const ims=$('[data-import-skip]',AR);ims&&(ims.onclick=()=>{legacyDone=true;try{localStorage.removeItem(KEY)}catch(e){}toast('Older copy discarded');renderAdmin()});
   const cn=$('[data-code-new]',AR);cn&&(cn.onclick=()=>{codeEdit='new';delArm=null;renderAdmin();$('#codeForm [name=code]',AR)?.focus()});
   $$('[data-code-edit]',AR).forEach(b=>b.onclick=()=>{codeEdit=b.dataset.codeEdit;delArm=null;renderAdmin();scrollTo(0,0)});
   const cc=$('[data-code-cancel]',AR);cc&&(cc.onclick=()=>{codeEdit=null;renderAdmin()});

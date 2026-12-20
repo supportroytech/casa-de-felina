@@ -33,5 +33,5 @@ Until the database is connected the site keeps working the old way, with data sa
 
 ## Notes
 - The admin password starts as the original one. Change it in Admin → Settings and it changes for everyone.
-- An admin device that still holds an older local copy shows an "Older copy on this device" card in Settings to upload it once.
+- Edits saved in a browser before the store was shared move to the shared store by themselves the first time an admin logs in on that device, as long as nothing has been saved to the shared store yet. Otherwise the old browser copy is cleared.
 - Brand colors: Raspberry Burgundy `#951E40`, Silken Gold `#E8CFA3`.
