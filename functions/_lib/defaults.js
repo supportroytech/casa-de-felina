@@ -15,7 +15,7 @@ export const DEFAULT_PRODUCTS = [
 
 export const DEFAULT_SETTINGS = {
   store: 'FELINA',
-  whatsapp: '+961 70 000 000',
+  whatsapp: '+961 71 159 296',
   delivery: 5,
   freeOver: 150,
   currency: '$',

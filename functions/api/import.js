@@ -5,6 +5,7 @@ import { DEFAULT_PASS_HASH, DEFAULT_PRODUCTS, DEFAULT_SETTINGS } from '../_lib/d
 const PRODUCT_FIELDS = { name: 'name', price: 'price', silk: 'silk extra', stock: 'stock', cat: 'collection', visible: 'visibility', desc: 'description', tag: 'tagline' };
 const SETTING_FIELDS = { whatsapp: 'WhatsApp number', delivery: 'delivery fee', freeOver: 'free delivery from', currency: 'currency', open: 'store open', cities: 'delivery areas', store: 'store name' };
 const CONFLICT_DAYS = 14;
+const OLD_PLACEHOLDER_WA = '96170000000';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -53,6 +54,7 @@ export const onRequestPost = ({ request, env }) => withDb(env, async (db) => {
   }
 
   const incomingSettings = cleanSettingsPatch(body.settings || {});
+  if (String(incomingSettings.whatsapp || '').replace(/\D/g, '') === OLD_PLACEHOLDER_WA) delete incomingSettings.whatsapp;
   const fallbackSettings = cleanSettingsPatch(DEFAULT_SETTINGS);
   for (const [k, label] of Object.entries(SETTING_FIELDS)) {
     merge(`settings:${k}`, label, incomingSettings[k], fallbackSettings[k], settings[k], (v) => { settings[k] = v; });
