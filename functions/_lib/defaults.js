@@ -24,10 +24,10 @@ export const DEFAULT_SETTINGS = {
   currency: '$',
   open: true,
   cities: 'Beirut, Mount Lebanon, North, South, Bekaa',
-  satinName: 'Satin',
-  satinNote: 'Elegant designs with a soft, liquid sheen, and a more accessible way into FELINA.',
-  silkName: 'Natural Silk',
-  silkNote: 'Crafted from natural silk for the woman who wants the real thing, every morning.'
+  satinName: 'Classic Satin',
+  satinNote: 'The Felina Classic. Effortless elegance, a soft flowing feel, and timeless comfort for everyday luxury.',
+  silkName: 'Premium Charmeuse Satin',
+  silkNote: 'The Felina Signature. Indulge in exceptional softness, a silky smooth touch, and an irresistibly fluid, luxurious drape.'
 };
 
 export const lengthExtra = (cm) => (cm < 100 ? 0 : cm < 125 ? 15 : 30);

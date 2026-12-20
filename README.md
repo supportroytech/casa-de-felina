@@ -13,7 +13,7 @@ Website for **CASA DI FELINA**, a luxury brand of peignoirs designed for women t
 - Hero with draggable, tossable raspberries
 - Philosophy, story, "Why FELINA", satin & silk sections
 - Eight robes on Short / Long tabs (burgundy, blush pink, ivory, noir), each with a photo and video gallery
-- Two materials (Satin and Natural Silk by default) whose names and lines are set in Admin → Settings
+- Two materials (Classic Satin and Premium Charmeuse Satin by default) whose names and lines are set in Admin → Settings
 - Made-to-measure fitting, a gift card under "Make it a gift", and a cash-on-delivery checkout that ends on WhatsApp
 - Order policy at `policy.html`
 
