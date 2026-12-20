@@ -19,7 +19,7 @@ Website for **CASA DI FELINA**, a luxury brand of peignoirs designed for women t
 Orders · Products · WhatsApp · Customers · Analytics · Settings
 
 ## Run it
-Open `index.html` in a browser, or turn on **GitHub Pages** (Settings → Pages → Deploy from branch → `main` / root).
+The live site is https://casadifelina.com. Every push to `main` deploys it automatically through Cloudflare Pages. Opening `index.html` directly shows the store with data saved in that browser only.
 
 ### Discount codes (Admin → Discount codes)
 Percentage or fixed amount off, a total limit ("first 500 orders"), a limit per customer (matched by WhatsApp number or email), optional start and last day, and an on/off switch. Customers enter the code at checkout; the server checks it and counts every use.

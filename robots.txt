@@ -22,4 +22,4 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://legendfiras.github.io/felinq/sitemap.xml
+Sitemap: https://casadifelina.com/sitemap.xml

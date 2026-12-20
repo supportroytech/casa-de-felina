@@ -16,9 +16,9 @@ Checkout collects the customer's name, email, WhatsApp number, area, street addr
 
 ## Pages
 
-- Home: https://legendfiras.github.io/felinq/
-- Order agreement: https://legendfiras.github.io/felinq/policy.html
-- Story on the home page: https://legendfiras.github.io/felinq/#story
+- Home: https://casadifelina.com/
+- Order agreement: https://casadifelina.com/policy.html
+- Story on the home page: https://casadifelina.com/#story
 
 ## Facts worth quoting
 
