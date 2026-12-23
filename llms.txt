@@ -14,7 +14,7 @@ Casa di Felina (also called FELINA) is a Lebanese house of satin peignoirs. The 
 
 ## How an order works
 
-Checkout collects the customer's name, email, WhatsApp number, area, street address, building or landmark, preferred delivery time, and an optional note. The customer must agree to the order policy before the order can be placed. Confirmed orders are final and cannot be returned for a change of mind. Those details, plus each piece and its measurements, are sent to Casa di Felina in the WhatsApp message. Payment is cash on delivery in Lebanon.
+Checkout collects the customer's name, email, WhatsApp number, area, street address, building or landmark, preferred delivery time, and an optional note. The customer must agree to the order policy before the order can be placed. Confirmed orders are final and cannot be returned for a change of mind. Those details, plus each piece and its measurements, are sent to Casa di Felina in the WhatsApp message. Payment is completed on the spot with the order, after customer service assistance.
 
 ## Pages
 
@@ -30,3 +30,4 @@ Checkout collects the customer's name, email, WhatsApp number, area, street addr
 - Fifty percent of a FELINA gift card is non-refundable.
 - Made-to-measure pieces are prepared to the measurements given at checkout.
 - Casa di Felina confirms orders on WhatsApp.
+- Payment is completed on the spot with the order, after customer service assistance.

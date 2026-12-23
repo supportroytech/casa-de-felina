@@ -87,7 +87,7 @@
           "name": "How do I place a Casa di Felina order?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "You check out on the site with your name, email, WhatsApp number and delivery details, agree to the order policy, and send the order to Casa di Felina on WhatsApp. Payment is cash on delivery in Lebanon."
+            "text": "You check out on the site with your name, email, WhatsApp number and delivery details, agree to the order policy, and send the order to Casa di Felina on WhatsApp. Payment is completed on the spot with the order, after customer service assistance."
           }
         }
       ]
@@ -684,7 +684,7 @@ details.ord summary::-webkit-details-marker{display:none}
       </details>
       <details>
         <summary>How do I place a Casa di Felina order?</summary>
-        <p>You check out on the site with your name, email, WhatsApp number and delivery details, agree to the order policy, and send the order to Casa di Felina on WhatsApp. Payment is cash on delivery in Lebanon.</p>
+        <p>You check out on the site with your name, email, WhatsApp number and delivery details, agree to the order policy, and send the order to Casa di Felina on WhatsApp. Payment is completed on the spot with the order, after customer service assistance.</p>
       </details>
     </div>
   </section>
@@ -997,7 +997,7 @@ async function placeOrder(){
     `Delivery: ${order.delivery?money(order.delivery):'Free'}`,
     `Total: ${money(order.total)}`,
     '',
-    'I have read and agree to the Casa di Felina order policy. Every piece is handmade to the details above, and fifty percent of a gift card is non-refundable.',
+    'I have read and agree to the Casa di Felina order policy. Every piece is handmade to the details above, and fifty percent of a gift card is non-refundable. Payment is completed on the spot with the order, after customer service assistance.',
     needsExpert?'Please help me confirm the fit.':''
   ].filter(Boolean).join('\n');
   const wa=S.settings.whatsapp.replace(/\D/g,'');
@@ -1033,7 +1033,7 @@ function drawBag(){
         <p>Every piece is handmade from scratch and made to order to the details in this bag. Confirmed orders are final and cannot be returned for a change of mind, and fifty percent of a gift card is non-refundable.</p>
         <label class="agree"><input type="checkbox" name="agree" ${coDraft.agree?'checked':''}><span>I have read and agree to the <a href="policy.html" target="_blank" rel="noopener">order policy</a>.</span></label>
       </section>
-      <p class="a-note" style="color:var(--muted);font-size:.85rem">Cash on delivery in Lebanon. Every field above is sent with your order on WhatsApp so the house can confirm it.</p>
+      <p class="a-note" style="color:var(--muted);font-size:.85rem">Payment is completed on the spot with the order, after customer service assistance. Every field above is sent with your order on WhatsApp so the house can confirm it.</p>
       <p class="err" id="coErr" hidden></p>
     </form></div>
     <div class="sheet-f">${totals}<button class="btn" data-place>Place order · ${money(s-off+f)}</button><button class="btn ghost" data-backbag>Back to bag</button></div>`;

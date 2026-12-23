@@ -14,7 +14,7 @@ Website for **CASA DI FELINA**, a luxury brand of peignoirs designed for women t
 - Philosophy, story, "Why FELINA", satin & silk sections
 - Eight robes on Short / Long tabs (burgundy, blush pink, ivory, noir), each with a photo and video gallery
 - Two materials (Classic Satin and Premium Charmeuse Satin by default) whose names and lines are set in Admin → Settings
-- Made-to-measure fitting, a gift card under "Make it a gift", and a cash-on-delivery checkout that ends on WhatsApp
+- Made-to-measure fitting, a gift card under "Make it a gift", and a checkout that ends on WhatsApp, with payment completed on the spot with the order after customer service assistance
 - Order policy at `policy.html`
 
 ### Admin (`index.html#admin`, link in the footer)
